@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hafalan Harian Bahasa Jepang</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #C62828; --red-light: #FFEBEE; --red-dark: #8B0000;
+    --ink: #1a1a1a; --ink-soft: #444; --ink-muted: #888;
+    --paper: #FAFAF8; --paper-warm: #F5F3EE; --border: #E0DDD8;
+    --green: #2E7D32; --green-light: #E8F5E9;
+    --amber: #E65100; --amber-light: #FFF3E0;
+    --blue: #1565C0; --blue-light: #E3F2FD;
+    --star: #F5B041;
+    --white: #ffffff;
+    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  body { font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; padding-bottom: 60px; overflow-x: hidden; }
+
+  .site-header {
+    background: var(--white); border-bottom: 1px solid var(--border); padding: 0 16px;
+    position: sticky; top: 0; z-index: 100; display: flex; align-items: center;
+    justify-content: space-between; height: 56px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 36px; height: 36px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .logo-text { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .logo-sub { font-size: 11px; color: var(--ink-muted); font-weight: 400; }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* LOGIN SCREEN */
+  #loginScreen {
+    height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--paper-warm);
+  }
+  .login-card {
+    background: var(--white); padding: 40px 30px; border-radius: 24px; box-shadow: var(--shadow); width: 100%; max-width: 400px; text-align: center;
+  }
+  .login-card h2 { margin-bottom: 8px; color: var(--ink); font-size: 24px; }
+  .login-card p { color: var(--ink-soft); font-size: 14px; margin-bottom: 24px; }
+  .login-input { width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; text-align: center; font-family: inherit; margin-bottom: 16px; transition: all 0.2s; }
+  .login-input:focus { border-color: var(--red); outline: none; background: var(--white); }
+  
+  /* HOME */
+  .hero { padding: 30px 20px 12px; text-align: center; }
+  .hero-kanji { font-family: 'Noto Serif JP', serif; font-size: 38px; color: var(--red); line-height: 1; margin-bottom: 6px; }
+  .hero-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .hero-sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 0; }
+
+  .btn-outline-primary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: calc(100% - 32px); margin: 0 16px 16px;
+    background: var(--white); border: 2px solid var(--red); color: var(--red);
+    padding: 13px; border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .btn-outline-primary:hover { background: var(--red-light); }
+
+  /* CATEGORY SECTION */
+  .cat-section { margin: 0 16px 20px; }
+  .cat-section-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 16px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 0;
+    user-select: none;
+  }
+  .cat-section-header:hover { border-color: var(--red); }
+  .cat-section-header.open { border-radius: 16px 16px 0 0; border-bottom-color: var(--border); }
+  .cat-sec-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+  .hira-sec .cat-sec-icon { background: var(--green-light); color: var(--green); }
+  .kata-sec .cat-sec-icon { background: var(--blue-light); color: var(--blue); }
+  .kanji-sec .cat-sec-icon { background: var(--red-light); color: var(--red); }
+  .cat-sec-info { flex: 1; }
+  .cat-sec-name { font-size: 15px; font-weight: 700; }
+  .cat-sec-meta { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .cat-sec-chevron { font-size: 18px; color: var(--ink-muted); transition: transform 0.3s; }
+  .cat-section-header.open .cat-sec-chevron { transform: rotate(180deg); }
+
+  .levels-container {
+    background: var(--paper-warm); border: 1.5px solid var(--border); border-top: none;
+    border-radius: 0 0 16px 16px; padding: 12px; display: none; flex-direction: column; gap: 10px;
+  }
+  .levels-container.open { display: flex; animation: fadeIn 0.25s ease; }
+
+  /* LEVEL CARD */
+  .level-card {
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .level-card:hover:not(.locked) { border-color: var(--red); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .level-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--star); background: #FFFDF7; }
+
+  .level-badge {
+    width: 46px; height: 46px; border-radius: 12px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; flex-shrink: 0;
+    background: var(--paper-warm); border: 1.5px solid var(--border);
+    font-weight: 700; line-height: 1;
+  }
+  .level-badge .lv-num { font-size: 18px; color: var(--red); }
+  .level-badge .lv-text { font-size: 9px; color: var(--ink-muted); }
+  .level-card.locked .level-badge { background: #f0f0f0; }
+  .level-card.locked .level-badge .lv-num { color: var(--ink-muted); }
+  .level-card.completed .level-badge { background: #FFF8E1; border-color: var(--star); }
+  .level-card.completed .level-badge .lv-num { color: var(--star); }
+
+  .level-info { flex: 1; }
+  .level-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .level-bar { width: 100%; height: 5px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+  .level-bar-fill { height: 100%; background: var(--red); border-radius: 4px; transition: width 0.3s; }
+  .level-card.completed .level-bar-fill { background: var(--star); }
+  .level-meta { font-size: 11px; color: var(--ink-muted); }
+
+  .level-action { font-size: 20px; }
+  .level-card.locked .level-action::after { content: "🔒"; }
+  .level-card:not(.locked):not(.completed) .level-action::after { content: "▶️"; }
+  .level-card.completed .level-action::after { content: "🔁"; }
+
+  /* QUIZ SCREEN */
+  .header-actions { padding: 16px 16px 0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .back-btn { background: none; border: none; font-size: 14px; color: var(--ink-muted); cursor: pointer; display: flex; align-items: center; gap: 4px; font-family: inherit; font-weight: 700; }
+  .quiz-counter { font-size: 13px; font-weight: 700; background: var(--paper-warm); padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); }
+  
+  .question-card { background: var(--white); border: 1px solid var(--border); border-radius: 20px; margin: 0 16px 16px; padding: 32px 20px; text-align: center; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .q-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .q-japanese { font-family: 'Noto Serif JP', serif; font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1.3; margin-bottom: 8px; }
+  .q-romaji { font-size: 15px; color: var(--ink-muted); }
+
+  .options-grid { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--white); border: 2px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 500; color: var(--ink); transition: all 0.15s ease; }
+  .option-btn:hover:not(:disabled) { border-color: var(--red); background: var(--red-light); }
+  .option-btn:disabled { cursor: not-allowed; }
+  .option-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); font-weight: 700; }
+  .option-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); font-weight: 700; }
+
+  /* TYPING AREA */
+  .typing-area { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .typing-input { width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 18px; text-align: center; font-family: inherit; transition: all 0.2s; }
+  .btn-submit { width: 100%; background: var(--blue); color: white; border: none; padding: 16px; border-radius: 14px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 15px; transition: all 0.2s; }
+  .btn-submit:hover:not(:disabled) { background: #0D47A1; }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .feedback-box { margin: 16px; border-radius: 14px; padding: 16px; display: none; flex-direction: column; gap: 8px; animation: slideUp 0.2s ease; }
+  .feedback-box.show { display: flex; }
+  .feedback-box.correct-fb { background: var(--green-light); border: 1px solid #A5D6A7; }
+  .feedback-box.wrong-fb { background: var(--red-light); border: 1px solid #FFCDD2; }
+  .fb-header { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .correct-fb .fb-header { color: var(--green); }
+  .wrong-fb .fb-header { color: var(--red); }
+  .fb-explanation { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); background: rgba(255,255,255,0.6); padding: 10px; border-radius: 8px; margin-top: 4px; }
+
+  .next-btn { width: calc(100% - 32px); margin: 0 16px 20px; background: var(--red); color: white; border: none; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: none; }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: var(--red-dark); }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+  /* RESULT SCREEN */
+  .result-screen { padding: 40px 20px; text-align: center; }
+  .result-icon { font-size: 64px; margin-bottom: 16px; }
+  .result-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .result-msg { font-size: 15px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 32px; }
+  .stat-grid { display: flex; gap: 12px; margin-bottom: 32px; }
+  .stat-box { flex: 1; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .stat-val { font-size: 24px; font-weight: 700; color: var(--red); }
+  .stat-lbl { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .btn-primary { width: 100%; background: var(--red); color: white; border: none; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  /* CHART SCREEN */
+  .chart-title { font-size: 18px; font-weight: 700; }
+  .chart-tabs { display: flex; padding: 0 16px 16px; gap: 8px; }
+  .chart-tab-btn { flex: 1; padding: 10px 4px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; }
+  .chart-tab-btn.active { background: var(--red); color: white; border-color: var(--red); }
+  .test-controls { margin: 0 16px 16px; padding: 16px; background: var(--paper-warm); border-radius: 12px; border: 1px dashed var(--border); }
+  .test-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--ink-soft); text-align: center; }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; background: var(--paper-warm); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
+  .sub-tab-btn { padding: 8px 12px; border: none; background: transparent; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; flex: 1; min-width: 80px; }
+  .sub-tab-btn.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+  .char-view { display: none; padding: 0 16px 24px; }
+  .char-view.active { display: block; animation: fadeIn 0.3s ease; }
+  .char-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .char-cell { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 12px 0; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); display: flex; flex-direction: column; align-items: center; transition: all 0.2s; }
+  .char-cell.empty { background: transparent; border: none; box-shadow: none; }
+  .char-jp { font-size: 24px; font-family: 'Noto Serif JP', serif; color: var(--ink); line-height: 1.2; }
+  .char-ro { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
+  
+  .char-stars-badge { font-size: 10px; font-weight: 700; color: var(--star); margin-top: 6px; background: #FFF8E1; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  .char-cell.mastered { border-color: var(--star); background: #FFFDF7; box-shadow: 0 0 0 1px var(--star); }
+  .char-cell.mastered .char-stars-badge { background: var(--star); color: white; }
+
+  .kanji-list { display: flex; flex-direction: column; gap: 12px; }
+  .kanji-item { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; gap: 16px; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); transition: all 0.2s; }
+  .kanji-symbol { font-size: 32px; font-family: 'Noto Serif JP', serif; color: var(--red); width: 40px; text-align: center; flex-shrink: 0; }
+  .kanji-details { flex: 1; }
+  .kanji-meaning { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .kanji-reading { font-size: 13px; color: var(--ink-soft); }
+  .kanji-item.mastered { border-color: var(--star); background: #FFFDF7; box-shadow: 0 0 0 1px var(--star); }
+  .kanji-item.mastered .kanji-stars-badge { background: var(--star); color: white; }
+  .kanji-stars-badge { font-size: 12px; font-weight: 700; color: var(--star); background: #FFF8E1; padding: 4px 10px; border-radius: 12px; }
+  .char-quiz-stars { font-size: 18px; color: var(--star); font-weight: 700; margin-bottom: 12px; letter-spacing: 2px; }
+
+  /* CHAT UI */
+  .chat-fab {
+    position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px;
+    background: var(--blue); color: white; border-radius: 50%;
+    display: none; justify-content: center; align-items: center; font-size: 24px;
+    box-shadow: 0 4px 12px rgba(21, 101, 192, 0.4); cursor: pointer; z-index: 999;
+    transition: transform 0.2s;
+  }
+  .chat-fab:active { transform: scale(0.9); }
+  .chat-fab .badge {
+    position: absolute; top: -5px; right: -5px; background: var(--red); color: white;
+    font-size: 11px; width: 22px; height: 22px; border-radius: 50%;
+    display: none; justify-content: center; align-items: center; font-weight: bold; border: 2px solid var(--paper);
+  }
+
+  .chat-modal {
+    position: fixed; bottom: 90px; right: 20px; width: 320px; height: 450px; max-height: 80vh;
+    background: white; border-radius: 20px; box-shadow: var(--shadow);
+    display: none; flex-direction: column; z-index: 1000; overflow: hidden; border: 1px solid var(--border);
+    animation: slideUp 0.3s ease;
+  }
+  .chat-header-bar {
+    background: var(--blue); color: white; padding: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  }
+  .chat-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+  .chat-body { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--paper-warm); }
+  .chat-bubble { max-width: 80%; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+  .chat-bubble.admin { background: white; border: 1px solid var(--border); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .chat-bubble.user { background: var(--blue-light); color: var(--blue); border-bottom-right-radius: 4px; align-self: flex-end; }
+  .chat-time { font-size: 10px; color: var(--ink-muted); margin-top: 4px; text-align: right; }
+  .chat-input-area { display: flex; padding: 12px; border-top: 1px solid var(--border); background: white; gap: 8px; }
+  .chat-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 20px; font-family: inherit; font-size: 14px; outline: none; }
+  .chat-input:focus { border-color: var(--blue); }
+  .chat-send { background: var(--blue); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+</style>
+</head>
+<body>
+
+<!-- LOADING/LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div style="font-size: 48px; margin-bottom: 16px;">🇯🇵</div>
+    <h2>Selamat Datang</h2>
+    <p>Silakan masukkan nama Anda untuk menyimpan progres belajar.</p>
+    <input type="text" id="userNameInput" class="login-input" placeholder="Nama Panggilan Anda" autocomplete="off">
+    <button id="loginBtn" class="btn-submit">Masuk ke Aplikasi</button>
+  </div>
+</div>
+
+<header class="site-header" id="siteHeader" style="display:none;">
+  <div class="logo">
+    <div class="logo-mark">日</div>
+    <div>
+      <div class="logo-text">にほんご SRS</div>
+      <div class="logo-sub">Sistem Hafalan Cerdas</div>
+    </div>
+  </div>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen">
+  <div class="hero">
+    <div class="hero-kanji">日本語</div>
+    <div class="hero-title" id="greetingTitle">Belajar Bahasa Jepang</div>
+    <div class="hero-sub">Pilih kategori dan tingkatan untuk mulai</div>
+  </div>
+
+  <button class="btn-outline-primary" onclick="showChartScreen()">
+    <span>📚</span> Tabel Huruf & Latihan
+  </button>
+
+  <div class="cat-section hira-sec" id="sec-hira">
+    <div class="cat-section-header" onclick="toggleSection('hira')">
+      <div class="cat-sec-icon">あ</div>
+      <div class="cat-sec-info">
+        <div class="cat-sec-name">Hiragana & Kosakata</div>
+        <div class="cat-sec-meta" id="meta-hira">5 Tingkatan</div>
+      </div>
+      <div class="cat-sec-chevron">▾</div>
+    </div>
+    <div class="levels-container" id="levels-hira"></div>
+  </div>
+
+  <div class="cat-section kata-sec" id="sec-kata">
+    <div class="cat-section-header" onclick="toggleSection('kata')">
+      <div class="cat-sec-icon">ア</div>
+      <div class="cat-sec-info">
+        <div class="cat-sec-name">Katakana & Kata Serapan</div>
+        <div class="cat-sec-meta" id="meta-kata">5 Tingkatan</div>
+      </div>
+      <div class="cat-sec-chevron">▾</div>
+    </div>
+    <div class="levels-container" id="levels-kata"></div>
+  </div>
+
+  <div class="cat-section kanji-sec" id="sec-kanji">
+    <div class="cat-section-header" onclick="toggleSection('kanji')">
+      <div class="cat-sec-icon">漢</div>
+      <div class="cat-sec-info">
+        <div class="cat-sec-name">Kanji JLPT N5–N4</div>
+        <div class="cat-sec-meta" id="meta-kanji">5 Tingkatan</div>
+      </div>
+      <div class="cat-sec-chevron">▾</div>
+    </div>
+    <div class="levels-container" id="levels-kanji"></div>
+  </div>
+</div>
+
+<!-- SCREENS LAINNYA (Chart, Quiz, Result) TETAP SAMA SEPERTI ASLINYA, HANYA DISIMPAN DI BAWAH -->
+<div id="chartScreen" class="screen">
+  <div class="header-actions">
+    <button class="back-btn" onclick="showHome()">‹ Beranda</button>
+    <div class="chart-title">Tabel & Latihan</div>
+    <div style="width: 60px;"></div>
+  </div>
+  <div class="chart-tabs">
+    <button class="chart-tab-btn active" onclick="switchChartTab('hiraganaTab', this)">Hiragana</button>
+    <button class="chart-tab-btn" onclick="switchChartTab('katakanaTab', this)">Katakana</button>
+    <button class="chart-tab-btn" onclick="switchChartTab('kanjiTab', this)">Kanji Dasar</button>
+  </div>
+  <div class="test-controls">
+    <div class="test-title">Latihan Bertahap (Fokus 5 huruf acak/sesi)</div>
+    <div style="display: flex; gap: 8px;">
+      <button class="chart-tab-btn" style="border-color: var(--blue); color: var(--blue);" onclick="startCharQuiz('mcq')">📝 Pilihan Ganda</button>
+      <button class="chart-tab-btn" style="border-color: var(--green); color: var(--green);" onclick="startCharQuiz('typing')">⌨️ Ketik Teks</button>
+      <button class="chart-tab-btn" style="border-color: var(--ink-muted); color: var(--ink-muted); flex: 0.5;" onclick="resetCharStars()" title="Mulai Ulang Bintang">🔄 Reset</button>
+    </div>
+  </div>
+  <div id="hiraganaTab" class="char-view active">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="switchSubTab('hira', 'basic', this)">Dasar</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('hira', 'variant', this)">Varian (゛゜)</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('hira', 'combo', this)">Kombinasi (ゃゅょ)</button>
+    </div>
+    <div class="char-grid" id="hiraBasicGrid"></div>
+    <div class="char-grid" id="hiraVariantGrid" style="display:none"></div>
+    <div class="char-grid" id="hiraComboGrid" style="display:none"></div>
+  </div>
+  <div id="katakanaTab" class="char-view">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="switchSubTab('kata', 'basic', this)">Dasar</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('kata', 'variant', this)">Varian (゛゜)</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('kata', 'combo', this)">Kombinasi (ャュョ)</button>
+    </div>
+    <div class="char-grid" id="kataBasicGrid"></div>
+    <div class="char-grid" id="kataVariantGrid" style="display:none"></div>
+    <div class="char-grid" id="kataComboGrid" style="display:none"></div>
+  </div>
+  <div id="kanjiTab" class="char-view"><div class="kanji-list" id="kanjiList"></div></div>
+</div>
+
+<div id="quizScreen" class="screen">
+  <div class="header-actions">
+    <button class="back-btn" onclick="showHome()">‹ Batal</button>
+    <div class="quiz-counter" id="quizCounter">1 / 10</div>
+  </div>
+  <div class="question-card">
+    <div class="q-label" id="qLabel">Pilih arti yang tepat untuk:</div>
+    <div class="q-japanese" id="qJapanese"></div>
+    <div id="romajiArea" style="text-align:center;margin-top:6px;">
+      <button id="romajiToggleBtn" onclick="toggleRomaji()" style="background:transparent;border:1.5px dashed var(--ink-muted);color:var(--ink-muted);font-size:0.78rem;padding:4px 12px;border-radius:20px;cursor:pointer;">👁 Tampilkan Romaji</button>
+      <div class="q-romaji" id="qRomaji" style="display:none;margin-top:6px;"></div>
+    </div>
+  </div>
+  <div class="options-grid" id="optionsGrid"></div>
+  <div class="feedback-box" id="feedbackBox">
+    <div class="fb-header" id="fbHeader"></div>
+    <div class="fb-explanation" id="fbExplanation"></div>
+  </div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Lanjut →</button>
+</div>
+
+<div id="charQuizScreen" class="screen">
+  <div class="header-actions">
+    <button class="back-btn" onclick="showChartScreen()">‹ Kembali</button>
+    <div class="quiz-counter" id="charQuizCounter">Belum Dikuasai: 0 Huruf</div>
+  </div>
+  <div class="question-card">
+    <div class="q-label" id="charQLabel">Tebak cara baca (Romaji) huruf ini:</div>
+    <div class="char-quiz-stars" id="charQuizStarDisplay">☆☆☆☆☆☆☆☆☆☆ (0/10)</div>
+    <div class="q-japanese" id="charQDisplay" style="font-size: 64px; margin-bottom: 0;"></div>
+  </div>
+  <div class="options-grid" id="charMcqArea"></div>
+  <div class="typing-area" id="charTypingArea">
+    <input type="text" class="typing-input" id="charTypingInput" placeholder="Ketik romaji di sini..." autocomplete="off">
+    <button class="btn-submit" onclick="checkCharAnswerTyping()">Cek Jawaban</button>
+  </div>
+  <div class="feedback-box" id="charFeedbackBox">
+    <div class="fb-header" id="charFbHeader"></div>
+    <div class="fb-explanation" id="charFbExplanation"></div>
+  </div>
+  <button class="next-btn" id="charNextBtn" onclick="nextCharQuestion()">Lanjut →</button>
+</div>
+
+<div id="modeSelectScreen" class="screen">
+  <div style="padding:40px 24px;text-align:center;">
+    <div style="font-size:48px;margin-bottom:12px;">🎯</div>
+    <div style="font-size:20px;font-weight:700;margin-bottom:6px;" id="modeSelectTitle">Tingkat 1 — Pemula</div>
+    <div style="font-size:13px;color:var(--ink-muted);margin-bottom:36px;">Pilih mode latihan</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <button onclick="confirmMode('normal')" style="background:var(--white);border:2px solid var(--green);border-radius:18px;padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;gap:16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🇮🇩</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;">Mode Normal</div>
+          <div style="font-size:13px;color:var(--ink-muted);">Lihat aksara Jepang → Pilih arti Indonesia</div>
+          <div style="font-size:12px;color:var(--green);margin-top:4px;font-weight:600;">あ → Makan</div>
+        </div>
+      </button>
+      <button onclick="confirmMode('reverse')" style="background:var(--white);border:2px solid var(--blue);border-radius:18px;padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;gap:16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🈳</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;">Mode Terbalik</div>
+          <div style="font-size:13px;color:var(--ink-muted);">Lihat arti Indonesia → Pilih aksara Jepang</div>
+          <div style="font-size:12px;color:var(--blue);margin-top:4px;font-weight:600;">Makan → たべる</div>
+        </div>
+      </button>
+    </div>
+    <button onclick="showHome()" style="margin-top:24px;background:none;border:none;color:var(--ink-muted);font-family:inherit;font-size:14px;cursor:pointer;">‹ Kembali</button>
+  </div>
+</div>
+
+<div id="resultScreen" class="screen">
+  <div class="result-screen">
+    <div class="result-icon">🎉</div>
+    <div class="result-title">Sesi Selesai!</div>
+    <div class="result-msg" id="resultMsg">Kerja bagus! Otakmu semakin kuat.</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-val" id="resCorrect">0</div><div class="stat-lbl">Jawaban Benar</div></div>
+      <div class="stat-box"><div class="stat-val" id="resWrong" style="color:var(--ink-soft)">0</div><div class="stat-lbl">Salah/Diulang</div></div>
+    </div>
+    <button class="btn-primary" id="resultBtnPrimary" onclick="showHome()">Kembali ke Beranda</button>
+    <button class="btn-secondary" id="resultBtnRepeat" onclick="repeatLastSession()" style="display:none;margin-top:10px;width:100%;padding:14px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);font-size:1rem;font-weight:600;cursor:pointer;">🔁 Ulangi Sesi Ini</button>
+  </div>
+</div>
+
+<!-- CHAT COMPONENTS -->
+<div class="chat-fab" id="chatFab">
+  💬<div class="badge" id="chatUnreadBadge">!</div>
+</div>
+<div class="chat-modal" id="chatModal">
+  <div class="chat-header-bar">
+    Bantuan Admin
+    <button class="chat-close" id="chatCloseBtn">×</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chat-input-area">
+    <input type="text" class="chat-input" id="chatMsgInput" placeholder="Ketik pesan..." autocomplete="off">
+    <button class="chat-send" id="chatSendBtn">➤</button>
+  </div>
+</div>
+
+<script>
+// --- DATABASE KOSAKATA ---
+const databaseKosakata = [
+  { id: 'h1', cat: 'hira', jp: 'ありがとう', romaji: 'Arigatou', answer: 'Terima kasih', explanation: 'Berasal dari kata "arigatai".' },
+  { id: 'h2', cat: 'hira', jp: 'おはよう', romaji: 'Ohayou', answer: 'Selamat pagi', explanation: 'Singkatan dari "Ohayou gozaimasu".' },
+  { id: 'h3', cat: 'hira', jp: 'たべる', romaji: 'Taberu', answer: 'Makan', explanation: 'Kata kerja bentuk kamus (informal).' },
+  { id: 'k1', cat: 'kata', jp: 'コーヒー', romaji: 'Koohii', answer: 'Kopi', explanation: 'Berasal dari bahasa Belanda.' },
+  { id: 'k2', cat: 'kata', jp: 'パン', romaji: 'Pan', answer: 'Roti', explanation: 'Berasal dari bahasa Portugis.' },
+  { id: 'j1', cat: 'kanji', jp: '日', romaji: 'Hi / Nichi', answer: 'Hari / Matahari', explanation: 'Kanji radikal matahari.' },
+  { id: 'j2', cat: 'kanji', jp: '月', romaji: 'Tsuki / Getsu', answer: 'Bulan', explanation: 'Melambangkan bentuk bulan sabit.' }
+];
+for(let i=4; i<=250; i++) databaseKosakata.push({ id: `h${i}`, cat: 'hira', jp: `hiragana_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
+for(let i=3; i<=250; i++) databaseKosakata.push({ id: `k${i}`, cat: 'kata', jp: `katakana_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
+for(let i=3; i<=250; i++) databaseKosakata.push({ id: `j${i}`, cat: 'kanji', jp: `kanji_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
+
+const hiraganaChart = [{j:'あ', r:'a'}, {j:'い', r:'i'}, {j:'う', r:'u'}, {j:'え', r:'e'}, {j:'お', r:'o'}];
+const katakanaChart = [{j:'ア', r:'a'}, {j:'イ', r:'i'}, {j:'ウ', r:'u'}, {j:'エ', r:'e'}, {j:'オ', r:'o'}];
+const hiraganaVariantChart = [{j:'が', r:'ga'}];
+const katakanaVariantChart = [{j:'ガ', r:'ga'}];
+const hiraganaComboChart = [{j:'きゃ', r:'kya'}];
+const katakanaComboChart = [{j:'キャ', r:'kya'}];
+
+const semuaArti = databaseKosakata.map(item => item.answer);
+const semuaJp = databaseKosakata.map(item => item.jp);
+
+function getDistractors(correctAnswer, isReverse) {
+  const pool = isReverse ? semuaJp : semuaArti;
+  let filtered = pool.filter(a => a !== correctAnswer);
+  filtered.sort(() => Math.random() - 0.5);
+  return filtered.slice(0, 3);
+}
+
+const WORDS_PER_LEVEL = 50;
+const LEVEL_NAMES = ['', 'Pemula', 'Menengah', 'Lanjutan', 'Mahir', 'Master'];
+
+let levelProgress = {};
+let charStars = {};
+let currentQueue = [], currentQIndex = 0, sessionStats = { correct: 0, wrong: 0 }, isAnswered = false;
+let currentSessionMeta = null, quizMode = 'normal';
+let activeChartTab = 'hiraganaTab', activeHiraSubTab = 'basic', activeKataSubTab = 'basic';
+let charQuizFullDataset = [], charQuizQueue = [], charQuizMode = 'mcq', charQuizStats = { correct: 0, wrong: 0 }, charIsAnswered = false;
+const CHAR_BATCH_SIZE = 5;
+
+// Dipanggil setelah data dari cloud masuk
+window.loadCloudData = function(data) {
+    if(data.progress) levelProgress = data.progress;
+    if(data.stars) charStars = data.stars;
+    updateDashboard();
+    renderChartScreens();
+};
+
+function saveLevelProgress() {
+  if(window.firebaseSaveData) window.firebaseSaveData('progress', levelProgress);
+}
+
+function getLevelWords(cat, level) {
+  const all = databaseKosakata.filter(w => w.cat === cat);
+  const start = (level - 1) * WORDS_PER_LEVEL;
+  return all.slice(start, start + WORDS_PER_LEVEL);
+}
+function getTotalLevels(cat) { return Math.ceil(databaseKosakata.filter(w => w.cat === cat).length / WORDS_PER_LEVEL); }
+function isLevelUnlocked(cat, level) { return level === 1 || levelProgress[`${cat}-${level - 1}`]?.completed === true; }
+
+function toggleSection(cat) {
+  document.querySelector(`#sec-${cat} .cat-section-header`).classList.toggle('open');
+  document.getElementById(`levels-${cat}`).classList.toggle('open');
+}
+
+function updateDashboard() {
+  ['hira', 'kata', 'kanji'].forEach(cat => {
+    const totalLevels = getTotalLevels(cat);
+    const completedLevels = Array.from({length: totalLevels}, (_, i) => i + 1).filter(lv => levelProgress[`${cat}-${lv}`]?.completed).length;
+    document.getElementById(`meta-${cat}`).textContent = `${totalLevels} Tingkatan • ${completedLevels}/${totalLevels} Selesai`;
+    renderLevelCards(cat);
+  });
+}
+
+function renderLevelCards(cat) {
+  const container = document.getElementById(`levels-${cat}`);
+  container.innerHTML = '';
+  for (let lv = 1; lv <= getTotalLevels(cat); lv++) {
+    const key = `${cat}-${lv}`;
+    const lp = levelProgress[key] || { completed: false, correctCount: 0, attempts: 0, bestScore: 0 };
+    const unlocked = isLevelUnlocked(cat, lv);
+    const displayPct = lp.attempts > 0 ? Math.min(lp.bestScore || 0, 100) : 0;
+    
+    let cardClass = 'level-card' + (!unlocked ? ' locked' : '') + (lp.completed ? ' completed' : '');
+    const card = document.createElement('div');
+    card.className = cardClass;
+    card.innerHTML = `
+      <div class="level-badge"><span class="lv-num">${lv}</span><span class="lv-text">LVL</span></div>
+      <div class="level-info">
+        <div class="level-name">Tingkat ${lv} — ${LEVEL_NAMES[lv]}${lp.completed ? ' ⭐' : ''}</div>
+        <div class="level-bar"><div class="level-bar-fill" style="width:${displayPct}%"></div></div>
+        <div class="level-meta">${lp.attempts > 0 ? `Skor: ${lp.bestScore}% • ${lp.attempts}x main` : `Belum dimainkan`}</div>
+      </div>
+      <div class="level-action"></div>
+    `;
+    if (unlocked) card.onclick = () => startLevelSession(cat, lv);
+    container.appendChild(card);
+  }
+}
+
+function startLevelSession(cat, level) {
+  const words = getLevelWords(cat, level);
+  if (words.length === 0) return;
+  currentSessionMeta = { cat, level };
+  document.getElementById('modeSelectTitle').textContent = `Tingkat ${level} — ${LEVEL_NAMES[level]}`;
+  switchScreen('modeSelectScreen');
+}
+
+function confirmMode(mode) {
+  quizMode = mode;
+  currentQueue = [...getLevelWords(currentSessionMeta.cat, currentSessionMeta.level)].sort(() => Math.random() - 0.5).slice(0, 10);
+  currentQIndex = 0; sessionStats = { correct: 0, wrong: 0 };
+  const key = `${currentSessionMeta.cat}-${currentSessionMeta.level}`;
+  if (!levelProgress[key]) levelProgress[key] = { completed: false, correctCount: 0, attempts: 0, bestScore: 0 };
+  levelProgress[key].attempts++;
+  saveLevelProgress();
+  switchScreen('quizScreen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  isAnswered = false;
+  const q = currentQueue[currentQIndex];
+  const isReverse = quizMode === 'reverse';
+  document.getElementById('quizCounter').textContent = `${currentQIndex + 1} / ${currentQueue.length}`;
+  
+  if (isReverse) {
+    document.getElementById('qLabel').textContent = 'Pilih aksara Jepang:';
+    document.getElementById('qJapanese').textContent = q.answer;
+    document.getElementById('romajiArea').style.display = 'none';
+  } else {
+    document.getElementById('qLabel').textContent = 'Pilih arti yang tepat:';
+    document.getElementById('qJapanese').textContent = q.jp;
+    document.getElementById('romajiArea').style.display = 'block';
+    document.getElementById('qRomaji').textContent = q.romaji;
+    document.getElementById('qRomaji').style.display = 'none';
+  }
+
+  const correctOpt = isReverse ? q.jp : q.answer;
+  let opts = [correctOpt, ...getDistractors(correctOpt, isReverse)].sort(() => Math.random() - 0.5);
+  
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleAnswer(btn, opt, q, isReverse);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('nextBtn').className = 'next-btn';
+}
+
+function handleAnswer(btn, selected, q, isReverse) {
+  if (isAnswered) return; isAnswered = true;
+  const correctOpt = isReverse ? q.jp : q.answer;
+  const isCorrect = (selected === correctOpt);
+
+  document.querySelectorAll('#quizScreen .option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correctOpt) b.classList.add('correct');
+    else if (b === btn && !isCorrect) b.classList.add('wrong', 'shake');
+  });
+
+  if (isCorrect) sessionStats.correct++; else sessionStats.wrong++;
+  document.getElementById('nextBtn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+  currentQIndex++;
+  if (currentQIndex >= currentQueue.length) {
+    const score = Math.round((sessionStats.correct / currentQueue.length) * 100);
+    const key = `${currentSessionMeta.cat}-${currentSessionMeta.level}`;
+    if (score > (levelProgress[key].bestScore || 0)) levelProgress[key].bestScore = score;
+    if (score >= 70) levelProgress[key].completed = true;
+    saveLevelProgress();
+    showResult(sessionStats, score >= 70 ? `Skor: ${score}%. Level selesai!` : `Skor: ${score}%. Coba lagi!`, () => showHome(), true);
+  } else { renderQuestion(); }
+}
+
+function toggleRomaji() {
+  const r = document.getElementById('qRomaji');
+  r.style.display = r.style.display === 'none' ? 'block' : 'none';
+}
+
+function showResult(stats, message, callbackFn, showRepeat) {
+  switchScreen('resultScreen');
+  document.getElementById('resultMsg').textContent = message;
+  document.getElementById('resCorrect').textContent = stats.correct;
+  document.getElementById('resWrong').textContent = stats.wrong;
+  document.getElementById('resultBtnPrimary').onclick = callbackFn;
+  document.getElementById('resultBtnRepeat').style.display = showRepeat ? 'block' : 'none';
+  updateDashboard();
+}
+
+function repeatLastSession() { confirmMode(quizMode); }
+function showHome() { switchScreen('homeScreen'); updateDashboard(); }
+function showChartScreen() { renderChartScreens(); switchScreen('chartScreen'); }
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+// Chart/Star Logic
+function renderChartScreens() {
+  renderKanaGrid(hiraganaChart, 'hiraBasicGrid');
+  renderKanaGrid(katakanaChart, 'kataBasicGrid');
+  renderKanjiList();
+}
+
+function renderKanaGrid(data, containerId) {
+  const container = document.getElementById(containerId);
+  if(!container) return; container.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    if (item === null) { div.className = 'char-cell empty'; } 
+    else {
+      const stars = charStars[item.j] || 0;
+      div.className = `char-cell ${stars >= 10 ? 'mastered' : ''}`;
+      div.innerHTML = `<div class="char-jp">${item.j}</div><div class="char-ro">${item.r}</div><div class="char-stars-badge">★ ${stars}/10</div>`;
+    }
+    container.appendChild(div);
+  });
+}
+
+function renderKanjiList() {
+  const container = document.getElementById('kanjiList'); container.innerHTML = '';
+  databaseKosakata.filter(item => item.cat === 'kanji').slice(0, 10).forEach(kanji => {
+    const stars = charStars[kanji.jp] || 0;
+    const div = document.createElement('div');
+    div.className = `kanji-item ${stars >= 10 ? 'mastered' : ''}`;
+    div.innerHTML = `<div class="kanji-symbol">${kanji.jp.charAt(0)}</div>
+      <div class="kanji-details"><div class="kanji-meaning">${kanji.jp} — ${kanji.answer}</div><div class="kanji-reading">${kanji.romaji}</div></div>
+      <div class="kanji-stars-badge">★ ${stars}/10</div>`;
+    container.appendChild(div);
+  });
+}
+
+function switchChartTab(tabId, btn) {
+  document.querySelectorAll('.chart-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.char-view').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active'); document.getElementById(tabId).classList.add('active');
+  activeChartTab = tabId;
+}
+function switchSubTab(cat, type, btn) { /* Dummy for snippet */ }
+
+function startCharQuiz(mode) {
+  charQuizMode = mode;
+  charQuizFullDataset = activeChartTab === 'hiraganaTab' ? hiraganaChart : activeChartTab === 'katakanaTab' ? katakanaChart : [];
+  charQuizFullDataset = charQuizFullDataset.filter(x => x!==null);
+  let needPractice = charQuizFullDataset.filter(x => (charStars[x.j] || 0) < 10).sort(() => Math.random() - 0.5);
+  if(needPractice.length === 0) return alert("Semua bintang penuh!");
+  charQuizQueue = needPractice.slice(0, CHAR_BATCH_SIZE);
+  charQuizStats = { correct: 0, wrong: 0 };
+  switchScreen('charQuizScreen'); renderCharQuestion();
+}
+
+function renderCharQuestion() {
+  charIsAnswered = false; const q = charQuizQueue[0];
+  document.getElementById('charQDisplay').textContent = q.j;
+  if (charQuizMode === 'mcq') {
+    document.getElementById('charMcqArea').style.display = 'flex'; document.getElementById('charTypingArea').style.display = 'none';
+    let opts = [q.r, 'a', 'i', 'u'].sort(() => Math.random() - 0.5); 
+    document.getElementById('charMcqArea').innerHTML = '';
+    opts.forEach(opt => {
+      const btn = document.createElement('button'); btn.className = 'option-btn'; btn.textContent = opt;
+      btn.onclick = () => { if(!charIsAnswered) { charIsAnswered=true; handleCharFeedback(opt===q.r, q.r); } };
+      document.getElementById('charMcqArea').appendChild(btn);
+    });
+  } else {
+    document.getElementById('charMcqArea').style.display = 'none'; document.getElementById('charTypingArea').style.display = 'flex';
+    document.getElementById('charTypingInput').value = ''; document.getElementById('charTypingInput').disabled = false;
+  }
+  document.getElementById('charFeedbackBox').className = 'feedback-box'; document.getElementById('charNextBtn').className = 'next-btn';
+}
+
+function checkCharAnswerTyping() {
+  if (charIsAnswered) return; charIsAnswered = true;
+  const inputEl = document.getElementById('charTypingInput'); inputEl.disabled = true;
+  handleCharFeedback(inputEl.value.trim().toLowerCase() === charQuizQueue[0].r, charQuizQueue[0].r);
+}
+
+function handleCharFeedback(isCorrect, correctStr) {
+  const fb = document.getElementById('charFeedbackBox');
+  if (isCorrect) {
+    charQuizStats.correct++; charStars[charQuizQueue[0].j] = (charStars[charQuizQueue[0].j] || 0) + 1;
+    if(window.firebaseSaveData) window.firebaseSaveData('stars', charStars);
+    fb.className = 'feedback-box correct-fb show'; document.getElementById('charFbHeader').innerHTML = '✓ Mantap, +1 Bintang!';
+  } else {
+    charQuizStats.wrong++; fb.className = 'feedback-box wrong-fb show'; document.getElementById('charFbHeader').innerHTML = '✗ Kurang Tepat';
+  }
+  document.getElementById('charNextBtn').className = 'next-btn show';
+}
+
+function nextCharQuestion() {
+  charQuizQueue.shift();
+  if (charQuizQueue.length === 0) showResult(charQuizStats, "Sesi selesai!", () => showChartScreen());
+  else renderCharQuestion();
+}
+
+function resetCharStars() {
+  charStars = {}; if(window.firebaseSaveData) window.firebaseSaveData('stars', charStars);
+  renderChartScreens(); alert("Bintang berhasil direset.");
+}
+</script>
+
+<!-- FIREBASE INTEGRATION SCRIPT -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const userConfig = {
+    apiKey: "AIzaSyBlZnJpNiV7H36typWd-ICW_mkQgv0yQ-o",
+    authDomain: "gamez-90450.firebaseapp.com",
+    projectId: "gamez-90450",
+    storageBucket: "gamez-90450.firebasestorage.app",
+    messagingSenderId: "576365222982",
+    appId: "1:576365222982:web:249cd622bfc5709c2fbe47"
+  };
+
+  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userConfig;
+  const app_id_str = typeof __app_id !== 'undefined' ? __app_id : 'jepang_srs_cloud';
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let userName = "";
+
+  // Elements
+  const loginBtn = document.getElementById('loginBtn');
+  const nameInput = document.getElementById('userNameInput');
+  const chatFab = document.getElementById('chatFab');
+  const chatModal = document.getElementById('chatModal');
+  const chatCloseBtn = document.getElementById('chatCloseBtn');
+  const chatSendBtn = document.getElementById('chatSendBtn');
+  const chatMsgInput = document.getElementById('chatMsgInput');
+  const chatBody = document.getElementById('chatBody');
+
+  // Override Data Saving to Firestore
+  window.firebaseSaveData = async function(type, data) {
+    if(!currentUser) return;
+    const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
+    let payload = {};
+    if(type === 'progress') payload.progress = data;
+    if(type === 'stars') payload.stars = data;
+    
+    // Menggunakan setDoc {merge: true} untuk mencegah kegagalan izin ketika dokumen belum diinisialisasi
+    await setDoc(userRef, payload, { merge: true }).catch(e => console.log('Simpan awan ditunda.', e));
+  };
+
+  // Auth & Login Flow (Perbaikan Permissions menggunakan __initial_auth_token)
+  async function initFirebase() {
+    try {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+    } catch(e) { console.error("Auth error", e); }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', user.uid);
+      const docSnap = await getDoc(userRef).catch(() => null);
+      
+      if (docSnap && docSnap.exists() && docSnap.data().name) {
+        // User already has a profile
+        const data = docSnap.data();
+        userName = data.name;
+        document.getElementById('greetingTitle').textContent = `Selamat datang, ${userName}!`;
+        document.getElementById('loginScreen').classList.remove('active');
+        document.getElementById('siteHeader').style.display = 'flex';
+        document.getElementById('homeScreen').classList.add('active');
+        
+        // Load cloud progress
+        if(window.loadCloudData) window.loadCloudData(data);
+        
+        // Update online status
+        await setDoc(userRef, { isOnline: true, lastActive: serverTimestamp() }, { merge: true });
+        setupChat();
+      } else {
+        // Wait for user to input name
+        document.getElementById('loginScreen').classList.add('active');
+      }
+    }
+  });
+
+  loginBtn.addEventListener('click', async () => {
+    const name = nameInput.value.trim();
+    if(!name) { alert('Harap masukkan nama panggilan Anda.'); return; }
+    if(!currentUser) return;
+
+    loginBtn.textContent = "Menyimpan..."; loginBtn.disabled = true;
+    const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
+    
+    // Create new profile
+    await setDoc(userRef, {
+      uid: currentUser.uid,
+      name: name,
+      role: 'user',
+      isOnline: true,
+      lastActive: serverTimestamp(),
+      progress: {},
+      stars: {}
+    }, { merge: true }).catch(e => {
+        alert("Gagal menyimpan profil, periksa koneksi.");
+        loginBtn.textContent = "Masuk ke Aplikasi"; loginBtn.disabled = false;
+        console.error(e);
+    });
+
+    userName = name;
+    document.getElementById('greetingTitle').textContent = `Selamat datang, ${userName}!`;
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('siteHeader').style.display = 'flex';
+    document.getElementById('homeScreen').classList.add('active');
+    setupChat();
+  });
+
+  // Chat System
+  function setupChat() {
+    chatFab.style.display = 'flex';
+    
+    chatFab.addEventListener('click', () => {
+      chatModal.style.display = 'flex';
+      chatFab.style.display = 'none';
+      document.getElementById('chatUnreadBadge').style.display = 'none';
+      setTimeout(() => chatBody.scrollTop = chatBody.scrollHeight, 100);
+    });
+
+    chatCloseBtn.addEventListener('click', () => {
+      chatModal.style.display = 'none';
+      chatFab.style.display = 'flex';
+    });
+
+    chatSendBtn.addEventListener('click', sendMessage);
+    chatMsgInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+
+    // Listen to messages
+    const messagesRef = collection(db, 'artifacts', app_id_str, 'public', 'data', 'messages');
+    onSnapshot(messagesRef, (snapshot) => {
+      if(!currentUser) return;
+      const msgs = [];
+      snapshot.forEach(d => msgs.push(d.data()));
+      msgs.sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
+      
+      chatBody.innerHTML = '';
+      let isNew = false;
+      msgs.forEach(msg => {
+        if (msg.senderId === currentUser.uid || msg.receiverId === currentUser.uid) {
+          const isMe = msg.senderId === currentUser.uid;
+          const div = document.createElement('div');
+          div.className = `chat-bubble ${isMe ? 'user' : 'admin'}`;
+          div.innerHTML = `<div>${msg.text}</div><div class="chat-time">${isMe ? 'Anda' : msg.senderName}</div>`;
+          chatBody.appendChild(div);
+          isNew = true;
+        }
+      });
+      
+      chatBody.scrollTop = chatBody.scrollHeight;
+      if(isNew && chatModal.style.display === 'none') {
+        document.getElementById('chatUnreadBadge').style.display = 'flex';
+      }
+    }, (err) => console.log('Chat error', err));
+  }
+
+  async function sendMessage() {
+    const text = chatMsgInput.value.trim();
+    if(!text || !currentUser) return;
+    chatMsgInput.value = '';
+    
+    await addDoc(collection(db, 'artifacts', app_id_str, 'public', 'data', 'messages'), {
+      text: text,
+      senderId: currentUser.uid,
+      senderName: userName,
+      receiverId: 'admin',
+      timestamp: Date.now()
+    }).catch(err => console.error("Failed to send message: ", err));
+  }
+
+  // Presence system (best effort)
+  window.addEventListener('beforeunload', () => {
+    if (currentUser) {
+      const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
+      setDoc(userRef, { isOnline: false, lastActive: serverTimestamp() }, { merge: true }).catch(()=>{});
+    }
+  });
+
+  // Start Auth
+  initFirebase();
+</script>
+</body>
+</html>
