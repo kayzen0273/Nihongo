@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hafalan Harian Bahasa Jepang</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,10 +21,10 @@
     --blue: #1565C0; --blue-light: #E3F2FD;
     --star: #F5B041;
     --white: #ffffff;
-    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+    --shadow: 0 4px 16px rgba(0,0,0,0.06);
   }
 
-  body { font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; padding-bottom: 60px; overflow-x: hidden; }
+  body { font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; padding-bottom: 60px; overflow-x: hidden;}
 
   .site-header {
     background: var(--white); border-bottom: 1px solid var(--border); padding: 0 16px;
@@ -37,21 +41,22 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   /* LOGIN SCREEN */
-  #loginScreen {
-    height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--paper-warm);
+  .login-screen-bg {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 20px; 
+    background: linear-gradient(135deg, var(--paper-warm) 0%, #FFE0E0 100%);
   }
-  .login-card {
-    background: var(--white); padding: 40px 30px; border-radius: 24px; box-shadow: var(--shadow); width: 100%; max-width: 400px; text-align: center;
-  }
-  .login-card h2 { margin-bottom: 8px; color: var(--ink); font-size: 24px; }
-  .login-card p { color: var(--ink-soft); font-size: 14px; margin-bottom: 24px; }
-  .login-input { width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; text-align: center; font-family: inherit; margin-bottom: 16px; transition: all 0.2s; }
-  .login-input:focus { border-color: var(--red); outline: none; background: var(--white); }
+  .login-logo-mark { width: 88px; height: 88px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-family: 'Noto Serif JP', serif; font-size: 44px; font-weight: 700; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(198,40,40,0.25); }
+  .login-title { font-size: 28px; font-weight: 700; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.5px;}
+  .login-subtitle { font-size: 14px; color: var(--ink-soft); margin-bottom: 36px; }
+  .login-card { background: var(--white); padding: 28px 24px; border-radius: 24px; box-shadow: var(--shadow); width: 100%; max-width: 340px; text-align: center; }
+  .login-input { width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; font-family: inherit; transition: all 0.2s; outline: none; background: var(--paper-warm); text-align: center; font-weight: 500;}
+  .login-input:focus { border-color: var(--red); background: var(--white); box-shadow: 0 0 0 4px var(--red-light);}
   
   /* HOME */
-  .hero { padding: 30px 20px 12px; text-align: center; }
+  .hero { padding: 24px 20px 16px; text-align: center; }
   .hero-kanji { font-family: 'Noto Serif JP', serif; font-size: 38px; color: var(--red); line-height: 1; margin-bottom: 6px; }
-  .hero-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .hero-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; color: var(--ink);}
   .hero-sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 0; }
 
   .btn-outline-primary {
@@ -144,9 +149,10 @@
   /* TYPING AREA */
   .typing-area { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
   .typing-input { width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 18px; text-align: center; font-family: inherit; transition: all 0.2s; }
-  .btn-submit { width: 100%; background: var(--blue); color: white; border: none; padding: 16px; border-radius: 14px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 15px; transition: all 0.2s; }
-  .btn-submit:hover:not(:disabled) { background: #0D47A1; }
-  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .typing-input:focus { border-color: var(--red); outline: none; background: var(--white); }
+  .typing-input:disabled { background: var(--paper-warm); cursor: not-allowed; }
+  .btn-submit { width: 100%; background: var(--blue); color: white; border: none; padding: 16px; border-radius: 14px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 15px; }
+  .btn-submit:hover { background: #0D47A1; }
 
   .feedback-box { margin: 16px; border-radius: 14px; padding: 16px; display: none; flex-direction: column; gap: 8px; animation: slideUp 0.2s ease; }
   .feedback-box.show { display: flex; }
@@ -157,9 +163,10 @@
   .wrong-fb .fb-header { color: var(--red); }
   .fb-explanation { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); background: rgba(255,255,255,0.6); padding: 10px; border-radius: 8px; margin-top: 4px; }
 
-  .next-btn { width: calc(100% - 32px); margin: 0 16px 20px; background: var(--red); color: white; border: none; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: none; }
+  .next-btn, .btn-primary { width: calc(100% - 32px); margin: 0 16px 20px; background: var(--red); color: white; border: none; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: none; transition: all 0.2s ease;}
   .next-btn.show { display: block; }
-  .next-btn:hover { background: var(--red-dark); }
+  .next-btn:hover, .btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .btn-primary { display: block; width: 100%; margin: 0; box-shadow: 0 4px 12px rgba(198,40,40,0.3); }
 
   @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .shake { animation: shake 0.4s ease; }
@@ -174,21 +181,23 @@
   .stat-box { flex: 1; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .stat-val { font-size: 24px; font-weight: 700; color: var(--red); }
   .stat-lbl { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
-  .btn-primary { width: 100%; background: var(--red); color: white; border: none; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-  /* CHART SCREEN */
+  /* CHART SCREEN (TABEL HURUF) */
   .chart-title { font-size: 18px; font-weight: 700; }
   .chart-tabs { display: flex; padding: 0 16px 16px; gap: 8px; }
   .chart-tab-btn { flex: 1; padding: 10px 4px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; }
   .chart-tab-btn.active { background: var(--red); color: white; border-color: var(--red); }
+  
   .test-controls { margin: 0 16px 16px; padding: 16px; background: var(--paper-warm); border-radius: 12px; border: 1px dashed var(--border); }
   .test-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--ink-soft); text-align: center; }
+  
   .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; background: var(--paper-warm); padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
   .sub-tab-btn { padding: 8px 12px; border: none; background: transparent; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; flex: 1; min-width: 80px; }
   .sub-tab-btn.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
   .char-view { display: none; padding: 0 16px 24px; }
   .char-view.active { display: block; animation: fadeIn 0.3s ease; }
+  
   .char-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
   .char-cell { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 12px 0; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); display: flex; flex-direction: column; align-items: center; transition: all 0.2s; }
   .char-cell.empty { background: transparent; border: none; box-shadow: none; }
@@ -205,62 +214,98 @@
   .kanji-details { flex: 1; }
   .kanji-meaning { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
   .kanji-reading { font-size: 13px; color: var(--ink-soft); }
+  
   .kanji-item.mastered { border-color: var(--star); background: #FFFDF7; box-shadow: 0 0 0 1px var(--star); }
   .kanji-item.mastered .kanji-stars-badge { background: var(--star); color: white; }
   .kanji-stars-badge { font-size: 12px; font-weight: 700; color: var(--star); background: #FFF8E1; padding: 4px 10px; border-radius: 12px; }
+
   .char-quiz-stars { font-size: 18px; color: var(--star); font-weight: 700; margin-bottom: 12px; letter-spacing: 2px; }
 
-  /* CHAT UI */
-  .chat-fab {
-    position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px;
-    background: var(--blue); color: white; border-radius: 50%;
-    display: none; justify-content: center; align-items: center; font-size: 24px;
-    box-shadow: 0 4px 12px rgba(21, 101, 192, 0.4); cursor: pointer; z-index: 999;
-    transition: transform 0.2s;
+  /* ====== FLOATING FEEDBACK BUTTON ====== */
+  #fabFeedback {
+    position: fixed; bottom: 24px; right: 20px; z-index: 200;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--red); color: white; border: none; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(198,40,40,0.4);
+    font-size: 22px; display: none; align-items: center; justify-content: center;
+    transition: all 0.2s; animation: popIn 0.4s ease;
   }
-  .chat-fab:active { transform: scale(0.9); }
-  .chat-fab .badge {
-    position: absolute; top: -5px; right: -5px; background: var(--red); color: white;
-    font-size: 11px; width: 22px; height: 22px; border-radius: 50%;
-    display: none; justify-content: center; align-items: center; font-weight: bold; border: 2px solid var(--paper);
+  #fabFeedback:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(198,40,40,0.5); }
+  @keyframes popIn { from { transform: scale(0); opacity:0; } to { transform: scale(1); opacity:1; } }
+  #fabFeedback .fab-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: #FF6F00; color: white; border-radius: 50%;
+    width: 18px; height: 18px; font-size: 10px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+    border: 2px solid white;
   }
 
-  .chat-modal {
-    position: fixed; bottom: 90px; right: 20px; width: 320px; height: 450px; max-height: 80vh;
-    background: white; border-radius: 20px; box-shadow: var(--shadow);
-    display: none; flex-direction: column; z-index: 1000; overflow: hidden; border: 1px solid var(--border);
-    animation: slideUp 0.3s ease;
+  /* ====== MODAL OVERLAY ====== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 300; display: none; align-items: flex-end; justify-content: center;
+    backdrop-filter: blur(2px);
   }
-  .chat-header-bar {
-    background: var(--blue); color: white; padding: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--white); width: 100%; max-width: 480px; max-height: 92vh;
+    border-radius: 24px 24px 0 0; padding: 0; display: flex; flex-direction: column;
+    animation: slideUp2 0.3s ease;
   }
-  .chat-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
-  .chat-body { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--paper-warm); }
-  .chat-bubble { max-width: 80%; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
-  .chat-bubble.admin { background: white; border: 1px solid var(--border); border-bottom-left-radius: 4px; align-self: flex-start; }
-  .chat-bubble.user { background: var(--blue-light); color: var(--blue); border-bottom-right-radius: 4px; align-self: flex-end; }
-  .chat-time { font-size: 10px; color: var(--ink-muted); margin-top: 4px; text-align: right; }
-  .chat-input-area { display: flex; padding: 12px; border-top: 1px solid var(--border); background: white; gap: 8px; }
-  .chat-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 20px; font-family: inherit; font-size: 14px; outline: none; }
-  .chat-input:focus { border-color: var(--blue); }
-  .chat-send { background: var(--blue); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+  @keyframes slideUp2 { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; flex-shrink: 0; }
+  .modal-header { padding: 16px 20px 0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink-muted); padding: 4px; }
 
+  /* Modal Tabs */
+  .modal-tabs { display: flex; gap: 0; padding: 16px 20px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .modal-tab-btn { flex: 1; padding: 10px 8px; background: none; border: none; border-bottom: 2.5px solid transparent;
+    font-family: inherit; font-size: 14px; font-weight: 700; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; }
+  .modal-tab-btn.active { color: var(--red); border-bottom-color: var(--red); }
+
+  .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .modal-tab-content { display: none; }
+  .modal-tab-content.active { display: block; }
+
+  /* Star Rating */
+  .star-rating { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+  .star-btn { background: none; border: none; font-size: 36px; cursor: pointer; color: #ddd; transition: all 0.15s; padding: 2px; }
+  .star-btn.lit { color: var(--star); }
+  .star-btn:hover ~ .star-btn { color: #ddd !important; }
+  .star-rating:hover .star-btn { color: var(--star); }
+  .star-rating .star-btn:hover ~ .star-btn { color: #ddd; }
+
+  .rating-label { text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-muted); margin-bottom: 12px; min-height: 20px; }
+  .modal-textarea { width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+    font-size: 14px; font-family: inherit; resize: none; height: 90px; outline: none; transition: border 0.2s; }
+  .modal-textarea:focus { border-color: var(--red); }
+  .btn-send { width: 100%; background: var(--red); color: white; border: none; border-radius: 12px;
+    padding: 14px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 14px; transition: all 0.2s; }
+  .btn-send:hover { background: var(--red-dark); }
+  .btn-send:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* Chat UI */
+  .chat-messages { display: flex; flex-direction: column; gap: 10px; min-height: 120px; margin-bottom: 14px; }
+  .chat-bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.5; }
+  .chat-bubble.user { align-self: flex-end; background: var(--red); color: white; border-bottom-right-radius: 4px; }
+  .chat-bubble.admin { align-self: flex-start; background: var(--paper-warm); border: 1px solid var(--border); color: var(--ink); border-bottom-left-radius: 4px; }
+  .chat-bubble .bubble-meta { font-size: 10px; opacity: 0.7; margin-top: 4px; }
+  .chat-bubble.admin .bubble-meta { color: var(--ink-muted); }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input { flex: 1; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 14px; font-family: inherit; outline: none; transition: border 0.2s; }
+  .chat-input:focus { border-color: var(--red); }
+  .btn-chat-send { background: var(--red); color: white; border: none; border-radius: 12px;
+    width: 44px; flex-shrink: 0; cursor: pointer; font-size: 18px; transition: all 0.2s; }
+  .btn-chat-send:hover { background: var(--red-dark); }
+  .chat-empty { text-align: center; color: var(--ink-muted); font-size: 13px; padding: 24px 0; }
+  .success-msg { text-align: center; padding: 12px; background: var(--green-light); border-radius: 10px; color: var(--green); font-weight: 700; font-size: 14px; display: none; margin-top: 10px; }
 </style>
 </head>
 <body>
 
-<!-- LOADING/LOGIN SCREEN -->
-<div id="loginScreen" class="screen active">
-  <div class="login-card">
-    <div style="font-size: 48px; margin-bottom: 16px;">🇯🇵</div>
-    <h2>Selamat Datang</h2>
-    <p>Silakan masukkan nama Anda untuk menyimpan progres belajar.</p>
-    <input type="text" id="userNameInput" class="login-input" placeholder="Nama Panggilan Anda" autocomplete="off">
-    <button id="loginBtn" class="btn-submit">Masuk ke Aplikasi</button>
-  </div>
-</div>
-
-<header class="site-header" id="siteHeader" style="display:none;">
+<!-- HEADER -->
+<header class="site-header">
   <div class="logo">
     <div class="logo-mark">日</div>
     <div>
@@ -268,13 +313,31 @@
       <div class="logo-sub">Sistem Hafalan Cerdas</div>
     </div>
   </div>
+  <button id="logoutBtn" style="display:none; background:none; border:none; font-size:12px; font-family:inherit; color:var(--red); font-weight:700; cursor:pointer;" onclick="logoutUser()">Ganti Akun</button>
 </header>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-screen-bg">
+    <div class="login-logo-mark">日</div>
+    <h1 class="login-title">にほんご SRS</h1>
+    <p class="login-subtitle">Sistem Hafalan Cerdas Bahasa Jepang</p>
+    
+    <div class="login-card">
+      <label for="userName" style="display:block; text-align:left; font-size:14px; font-weight:700; color:var(--ink); margin-bottom:10px;">Siapa namamu?</label>
+      <input type="text" id="userName" class="login-input" placeholder="Masukkan nama panggilan..." autocomplete="off">
+      <p id="loginErrorMsg" style="color:var(--red); font-size:12px; margin-top:8px; display:none;">Nama tidak boleh kosong!</p>
+      
+      <button class="btn-primary" onclick="loginUser()" style="margin-top:24px;">Mulai Belajar 🎌</button>
+    </div>
+  </div>
+</div>
 
 <!-- HOME SCREEN -->
 <div id="homeScreen" class="screen">
   <div class="hero">
     <div class="hero-kanji">日本語</div>
-    <div class="hero-title" id="greetingTitle">Belajar Bahasa Jepang</div>
+    <div class="hero-title" id="welcomeUserText">Belajar Bahasa Jepang</div>
     <div class="hero-sub">Pilih kategori dan tingkatan untuk mulai</div>
   </div>
 
@@ -282,36 +345,39 @@
     <span>📚</span> Tabel Huruf & Latihan
   </button>
 
+  <!-- HIRAGANA -->
   <div class="cat-section hira-sec" id="sec-hira">
     <div class="cat-section-header" onclick="toggleSection('hira')">
       <div class="cat-sec-icon">あ</div>
       <div class="cat-sec-info">
         <div class="cat-sec-name">Hiragana & Kosakata</div>
-        <div class="cat-sec-meta" id="meta-hira">5 Tingkatan</div>
+        <div class="cat-sec-meta" id="meta-hira">5 Tingkatan • 250 Kata</div>
       </div>
       <div class="cat-sec-chevron">▾</div>
     </div>
     <div class="levels-container" id="levels-hira"></div>
   </div>
 
+  <!-- KATAKANA -->
   <div class="cat-section kata-sec" id="sec-kata">
     <div class="cat-section-header" onclick="toggleSection('kata')">
       <div class="cat-sec-icon">ア</div>
       <div class="cat-sec-info">
         <div class="cat-sec-name">Katakana & Kata Serapan</div>
-        <div class="cat-sec-meta" id="meta-kata">5 Tingkatan</div>
+        <div class="cat-sec-meta" id="meta-kata">5 Tingkatan • 250 Kata</div>
       </div>
       <div class="cat-sec-chevron">▾</div>
     </div>
     <div class="levels-container" id="levels-kata"></div>
   </div>
 
+  <!-- KANJI -->
   <div class="cat-section kanji-sec" id="sec-kanji">
     <div class="cat-section-header" onclick="toggleSection('kanji')">
       <div class="cat-sec-icon">漢</div>
       <div class="cat-sec-info">
         <div class="cat-sec-name">Kanji JLPT N5–N4</div>
-        <div class="cat-sec-meta" id="meta-kanji">5 Tingkatan</div>
+        <div class="cat-sec-meta" id="meta-kanji">5 Tingkatan • 250 Kata</div>
       </div>
       <div class="cat-sec-chevron">▾</div>
     </div>
@@ -319,18 +385,20 @@
   </div>
 </div>
 
-<!-- SCREENS LAINNYA (Chart, Quiz, Result) TETAP SAMA SEPERTI ASLINYA, HANYA DISIMPAN DI BAWAH -->
+<!-- CHART SCREEN (TABEL HURUF) -->
 <div id="chartScreen" class="screen">
   <div class="header-actions">
     <button class="back-btn" onclick="showHome()">‹ Beranda</button>
     <div class="chart-title">Tabel & Latihan</div>
     <div style="width: 60px;"></div>
   </div>
+
   <div class="chart-tabs">
     <button class="chart-tab-btn active" onclick="switchChartTab('hiraganaTab', this)">Hiragana</button>
     <button class="chart-tab-btn" onclick="switchChartTab('katakanaTab', this)">Katakana</button>
     <button class="chart-tab-btn" onclick="switchChartTab('kanjiTab', this)">Kanji Dasar</button>
   </div>
+
   <div class="test-controls">
     <div class="test-title">Latihan Bertahap (Fokus 5 huruf acak/sesi)</div>
     <div style="display: flex; gap: 8px;">
@@ -339,7 +407,9 @@
       <button class="chart-tab-btn" style="border-color: var(--ink-muted); color: var(--ink-muted); flex: 0.5;" onclick="resetCharStars()" title="Mulai Ulang Bintang">🔄 Reset</button>
     </div>
   </div>
+
   <div id="hiraganaTab" class="char-view active">
+    <!-- SUB TABS -->
     <div class="sub-tabs">
       <button class="sub-tab-btn active" onclick="switchSubTab('hira', 'basic', this)">Dasar</button>
       <button class="sub-tab-btn" onclick="switchSubTab('hira', 'variant', this)">Varian (゛゜)</button>
@@ -349,7 +419,9 @@
     <div class="char-grid" id="hiraVariantGrid" style="display:none"></div>
     <div class="char-grid" id="hiraComboGrid" style="display:none"></div>
   </div>
+
   <div id="katakanaTab" class="char-view">
+    <!-- SUB TABS -->
     <div class="sub-tabs">
       <button class="sub-tab-btn active" onclick="switchSubTab('kata', 'basic', this)">Dasar</button>
       <button class="sub-tab-btn" onclick="switchSubTab('kata', 'variant', this)">Varian (゛゜)</button>
@@ -359,14 +431,19 @@
     <div class="char-grid" id="kataVariantGrid" style="display:none"></div>
     <div class="char-grid" id="kataComboGrid" style="display:none"></div>
   </div>
-  <div id="kanjiTab" class="char-view"><div class="kanji-list" id="kanjiList"></div></div>
+
+  <div id="kanjiTab" class="char-view">
+    <div class="kanji-list" id="kanjiList"></div>
+  </div>
 </div>
 
+<!-- QUIZ SCREEN (UNTUK SRS VOCAB) -->
 <div id="quizScreen" class="screen">
   <div class="header-actions">
     <button class="back-btn" onclick="showHome()">‹ Batal</button>
     <div class="quiz-counter" id="quizCounter">1 / 10</div>
   </div>
+
   <div class="question-card">
     <div class="q-label" id="qLabel">Pilih arti yang tepat untuk:</div>
     <div class="q-japanese" id="qJapanese"></div>
@@ -375,43 +452,59 @@
       <div class="q-romaji" id="qRomaji" style="display:none;margin-top:6px;"></div>
     </div>
   </div>
+
   <div class="options-grid" id="optionsGrid"></div>
+
   <div class="feedback-box" id="feedbackBox">
     <div class="fb-header" id="fbHeader"></div>
     <div class="fb-explanation" id="fbExplanation"></div>
   </div>
+
   <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Lanjut →</button>
 </div>
 
+<!-- CHAR QUIZ SCREEN (UNTUK LATIHAN BINTANG) -->
 <div id="charQuizScreen" class="screen">
   <div class="header-actions">
     <button class="back-btn" onclick="showChartScreen()">‹ Kembali</button>
     <div class="quiz-counter" id="charQuizCounter">Belum Dikuasai: 0 Huruf</div>
   </div>
+  
   <div class="question-card">
     <div class="q-label" id="charQLabel">Tebak cara baca (Romaji) huruf ini:</div>
     <div class="char-quiz-stars" id="charQuizStarDisplay">☆☆☆☆☆☆☆☆☆☆ (0/10)</div>
     <div class="q-japanese" id="charQDisplay" style="font-size: 64px; margin-bottom: 0;"></div>
   </div>
+
+  <!-- Pilihan Ganda -->
   <div class="options-grid" id="charMcqArea"></div>
+
+  <!-- Ketik Teks -->
   <div class="typing-area" id="charTypingArea">
     <input type="text" class="typing-input" id="charTypingInput" placeholder="Ketik romaji di sini..." autocomplete="off">
     <button class="btn-submit" onclick="checkCharAnswerTyping()">Cek Jawaban</button>
   </div>
+
   <div class="feedback-box" id="charFeedbackBox">
     <div class="fb-header" id="charFbHeader"></div>
     <div class="fb-explanation" id="charFbExplanation"></div>
   </div>
+
   <button class="next-btn" id="charNextBtn" onclick="nextCharQuestion()">Lanjut →</button>
 </div>
 
+<!-- MODE SELECT SCREEN -->
 <div id="modeSelectScreen" class="screen">
   <div style="padding:40px 24px;text-align:center;">
     <div style="font-size:48px;margin-bottom:12px;">🎯</div>
     <div style="font-size:20px;font-weight:700;margin-bottom:6px;" id="modeSelectTitle">Tingkat 1 — Pemula</div>
     <div style="font-size:13px;color:var(--ink-muted);margin-bottom:36px;">Pilih mode latihan</div>
+
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <button onclick="confirmMode('normal')" style="background:var(--white);border:2px solid var(--green);border-radius:18px;padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;gap:16px;">
+      <button onclick="confirmMode('normal')" style="
+        background:var(--white);border:2px solid var(--green);border-radius:18px;
+        padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;
+        transition:all 0.2s;display:flex;align-items:center;gap:16px;">
         <div style="width:52px;height:52px;border-radius:14px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🇮🇩</div>
         <div>
           <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;">Mode Normal</div>
@@ -419,7 +512,11 @@
           <div style="font-size:12px;color:var(--green);margin-top:4px;font-weight:600;">あ → Makan</div>
         </div>
       </button>
-      <button onclick="confirmMode('reverse')" style="background:var(--white);border:2px solid var(--blue);border-radius:18px;padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;gap:16px;">
+
+      <button onclick="confirmMode('reverse')" style="
+        background:var(--white);border:2px solid var(--blue);border-radius:18px;
+        padding:22px 20px;cursor:pointer;text-align:left;font-family:inherit;
+        transition:all 0.2s;display:flex;align-items:center;gap:16px;">
         <div style="width:52px;height:52px;border-radius:14px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🈳</div>
         <div>
           <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;">Mode Terbalik</div>
@@ -428,61 +525,998 @@
         </div>
       </button>
     </div>
+
     <button onclick="showHome()" style="margin-top:24px;background:none;border:none;color:var(--ink-muted);font-family:inherit;font-size:14px;cursor:pointer;">‹ Kembali</button>
   </div>
 </div>
 
+<!-- RESULT SCREEN (UNTUK SRS & LATIHAN) -->
 <div id="resultScreen" class="screen">
   <div class="result-screen">
     <div class="result-icon">🎉</div>
     <div class="result-title">Sesi Selesai!</div>
     <div class="result-msg" id="resultMsg">Kerja bagus! Otakmu semakin kuat.</div>
+    
     <div class="stat-grid">
-      <div class="stat-box"><div class="stat-val" id="resCorrect">0</div><div class="stat-lbl">Jawaban Benar</div></div>
-      <div class="stat-box"><div class="stat-val" id="resWrong" style="color:var(--ink-soft)">0</div><div class="stat-lbl">Salah/Diulang</div></div>
+      <div class="stat-box">
+        <div class="stat-val" id="resCorrect">0</div>
+        <div class="stat-lbl">Jawaban Benar</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="resWrong" style="color:var(--ink-soft)">0</div>
+        <div class="stat-lbl">Salah/Perlu Diulang</div>
+      </div>
     </div>
+
     <button class="btn-primary" id="resultBtnPrimary" onclick="showHome()">Kembali ke Beranda</button>
     <button class="btn-secondary" id="resultBtnRepeat" onclick="repeatLastSession()" style="display:none;margin-top:10px;width:100%;padding:14px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);font-size:1rem;font-weight:600;cursor:pointer;">🔁 Ulangi Sesi Ini</button>
   </div>
 </div>
 
-<!-- CHAT COMPONENTS -->
-<div class="chat-fab" id="chatFab">
-  💬<div class="badge" id="chatUnreadBadge">!</div>
-</div>
-<div class="chat-modal" id="chatModal">
-  <div class="chat-header-bar">
-    Bantuan Admin
-    <button class="chat-close" id="chatCloseBtn">×</button>
-  </div>
-  <div class="chat-body" id="chatBody"></div>
-  <div class="chat-input-area">
-    <input type="text" class="chat-input" id="chatMsgInput" placeholder="Ketik pesan..." autocomplete="off">
-    <button class="chat-send" id="chatSendBtn">➤</button>
+<!-- FLOATING FEEDBACK BUTTON -->
+<button id="fabFeedback" onclick="openFeedbackModal()" title="Penilaian & Pesan ke Admin">
+  💬
+  <span class="fab-badge" id="fabBadge">!</span>
+</button>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">📬 Feedback & Pesan</span>
+      <button class="modal-close" onclick="closeFeedbackModal()">✕</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab-btn active" onclick="switchModalTab('rating', this)">⭐ Penilaian</button>
+      <button class="modal-tab-btn" onclick="switchModalTab('chat', this)" id="chatTabBtn">💬 Pesan Admin</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- TAB: PENILAIAN -->
+      <div class="modal-tab-content active" id="tab-rating">
+        <p style="font-size:14px;color:var(--ink-soft);margin-bottom:4px;text-align:center;">Bagaimana pendapatmu tentang website ini?</p>
+        <div class="star-rating" id="starRating">
+          <button class="star-btn" data-val="1" onclick="setRating(1)">★</button>
+          <button class="star-btn" data-val="2" onclick="setRating(2)">★</button>
+          <button class="star-btn" data-val="3" onclick="setRating(3)">★</button>
+          <button class="star-btn" data-val="4" onclick="setRating(4)">★</button>
+          <button class="star-btn" data-val="5" onclick="setRating(5)">★</button>
+        </div>
+        <div class="rating-label" id="ratingLabel">Ketuk bintang untuk memberi penilaian</div>
+        <textarea class="modal-textarea" id="ratingComment" placeholder="Tulis komentarmu di sini (opsional)..."></textarea>
+        <button class="btn-send" id="btnSendRating" onclick="submitRating()">Kirim Penilaian 🚀</button>
+        <div class="success-msg" id="ratingSuccess">✓ Terima kasih! Penilaianmu sudah terkirim ke admin.</div>
+      </div>
+
+      <!-- TAB: PESAN / CHAT -->
+      <div class="modal-tab-content" id="tab-chat">
+        <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;text-align:center;">Kirim saran, pertanyaan, atau request ke admin. Admin akan membalasnya di sini.</p>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-empty" id="chatEmpty">Belum ada pesan. Mulai chat sekarang! 👋</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Tulis pesanmu..." maxlength="300" onkeypress="if(event.key==='Enter') sendChatMessage()">
+          <button class="btn-chat-send" onclick="sendChatMessage()">➤</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-// --- DATABASE KOSAKATA ---
-const databaseKosakata = [
-  { id: 'h1', cat: 'hira', jp: 'ありがとう', romaji: 'Arigatou', answer: 'Terima kasih', explanation: 'Berasal dari kata "arigatai".' },
-  { id: 'h2', cat: 'hira', jp: 'おはよう', romaji: 'Ohayou', answer: 'Selamat pagi', explanation: 'Singkatan dari "Ohayou gozaimasu".' },
-  { id: 'h3', cat: 'hira', jp: 'たべる', romaji: 'Taberu', answer: 'Makan', explanation: 'Kata kerja bentuk kamus (informal).' },
-  { id: 'k1', cat: 'kata', jp: 'コーヒー', romaji: 'Koohii', answer: 'Kopi', explanation: 'Berasal dari bahasa Belanda.' },
-  { id: 'k2', cat: 'kata', jp: 'パン', romaji: 'Pan', answer: 'Roti', explanation: 'Berasal dari bahasa Portugis.' },
-  { id: 'j1', cat: 'kanji', jp: '日', romaji: 'Hi / Nichi', answer: 'Hari / Matahari', explanation: 'Kanji radikal matahari.' },
-  { id: 'j2', cat: 'kanji', jp: '月', romaji: 'Tsuki / Getsu', answer: 'Bulan', explanation: 'Melambangkan bentuk bulan sabit.' }
-];
-for(let i=4; i<=250; i++) databaseKosakata.push({ id: `h${i}`, cat: 'hira', jp: `hiragana_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
-for(let i=3; i<=250; i++) databaseKosakata.push({ id: `k${i}`, cat: 'kata', jp: `katakana_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
-for(let i=3; i<=250; i++) databaseKosakata.push({ id: `j${i}`, cat: 'kanji', jp: `kanji_${i}`, romaji: `romaji_${i}`, answer: `arti_${i}`, explanation: 'Info.' });
+// ==========================================
+// FIREBASE & USER AUTHENTICATION INIT
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBlZnJpNiV7H36typWd-ICW_mkQgv0yQ-o",
+  authDomain: "gamez-90450.firebaseapp.com",
+  databaseURL: "https://gamez-90450-default-rtdb.firebaseio.com",
+  projectId: "gamez-90450",
+  storageBucket: "gamez-90450.firebasestorage.app",
+  messagingSenderId: "576365222982",
+  appId: "1:576365222982:web:249cd622bfc5709c2fbe47",
+  measurementId: "G-C9N0M4GR9Z"
+};
 
-const hiraganaChart = [{j:'あ', r:'a'}, {j:'い', r:'i'}, {j:'う', r:'u'}, {j:'え', r:'e'}, {j:'お', r:'o'}];
-const katakanaChart = [{j:'ア', r:'a'}, {j:'イ', r:'i'}, {j:'ウ', r:'u'}, {j:'エ', r:'e'}, {j:'オ', r:'o'}];
-const hiraganaVariantChart = [{j:'が', r:'ga'}];
-const katakanaVariantChart = [{j:'ガ', r:'ga'}];
-const hiraganaComboChart = [{j:'きゃ', r:'kya'}];
-const katakanaComboChart = [{j:'キャ', r:'kya'}];
+// Inisialisasi Firebase App & Database
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+let currentUser = localStorage.getItem('jp_srs_username') || '';
+
+function loginUser() {
+  const nameInputEl = document.getElementById('userName');
+  const errorMsg = document.getElementById('loginErrorMsg');
+  const nameInput = nameInputEl.value.trim();
+
+  if (!nameInput) {
+    nameInputEl.classList.add('shake');
+    nameInputEl.style.borderColor = 'var(--red)';
+    errorMsg.style.display = 'block';
+    setTimeout(() => nameInputEl.classList.remove('shake'), 400);
+    return;
+  }
+
+  errorMsg.style.display = 'none';
+  currentUser = nameInput;
+  localStorage.setItem('jp_srs_username', currentUser);
+
+  // Simpan data login ke Firebase Realtime Database
+  const userId = 'user_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+  database.ref('users/' + userId).set({
+    username: currentUser,
+    lastLogin: new Date().toISOString()
+  }).catch(err => {
+    console.log("Firebase push info:", err); // Gagal diam-diam jika rules terkunci, app tetap jalan
+  });
+
+  showHome();
+}
+
+function checkLogin() {
+  if (currentUser) {
+    showHome();
+  } else {
+    switchScreen('loginScreen');
+    document.getElementById('logoutBtn').style.display = 'none';
+  }
+  
+  // Tangkap enter saat login
+  document.getElementById('userName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') loginUser();
+  });
+}
+
+function logoutUser() {
+  localStorage.removeItem('jp_srs_username');
+  currentUser = '';
+  document.getElementById('userName').value = '';
+  document.getElementById('fabFeedback').style.display = 'none';
+  switchScreen('loginScreen');
+  document.getElementById('logoutBtn').style.display = 'none';
+}
+
+
+// ==========================================
+// DATABASE KOSAKATA LENGKAP (750 KATA)
+// ==========================================
+const databaseKosakata = [
+  // --- HIRAGANA (250 kata) ---
+  { id: 'h1', cat: 'hira', jp: 'ありがとう', romaji: 'Arigatou', answer: 'Terima kasih', explanation: 'Berasal dari kata "arigatai" yang berarti "langka/sulit dipercaya".' },
+  { id: 'h2', cat: 'hira', jp: 'おはよう', romaji: 'Ohayou', answer: 'Selamat pagi', explanation: 'Singkatan dari "Ohayou gozaimasu".' },
+  { id: 'h3', cat: 'hira', jp: 'こんにちは', romaji: 'Konnichiwa', answer: 'Halo / Selamat siang', explanation: 'Huruf terakhir "wa" ditulis menggunakan huruf "ha" (は).' },
+  { id: 'h4', cat: 'hira', jp: 'さようなら', romaji: 'Sayounara', answer: 'Selamat tinggal', explanation: 'Digunakan saat berpisah dalam waktu yang cukup lama.' },
+  { id: 'h5', cat: 'hira', jp: 'すみません', romaji: 'Sumimasen', answer: 'Permisi / Maaf', explanation: 'Kata yang sangat serbaguna.' },
+  { id: 'h6', cat: 'hira', jp: 'たべる', romaji: 'Taberu', answer: 'Makan', explanation: 'Kata kerja bentuk kamus (informal).' },
+  { id: 'h7', cat: 'hira', jp: 'のむ', romaji: 'Nomu', answer: 'Minum', explanation: 'Bentuk kamus. Bentuk sopannya "Nomimasu".' },
+  { id: 'h8', cat: 'hira', jp: 'いく', romaji: 'Iku', answer: 'Pergi', explanation: 'Bentuk kamus. Bentuk sopan: "Ikimasu".' },
+  { id: 'h9', cat: 'hira', jp: 'かわいい', romaji: 'Kawaii', answer: 'Imut / Lucu', explanation: 'Sangat sering digunakan di Jepang.' },
+  { id: 'h10', cat: 'hira', jp: 'おいしい', romaji: 'Oishii', answer: 'Enak / Lezat', explanation: 'Antonimnya adalah "Mazui" (tidak enak).' },
+  { id: 'h11', cat: 'hira', jp: 'わたし', romaji: 'Watashi', answer: 'Saya', explanation: 'Kata ganti "saya" yang paling umum.' },
+  { id: 'h12', cat: 'hira', jp: 'あなた', romaji: 'Anata', answer: 'Kamu / Anda', explanation: 'Lebih baik panggil langsung nama orangnya.' },
+  { id: 'h13', cat: 'hira', jp: 'いぬ', romaji: 'Inu', answer: 'Anjing', explanation: 'Kanji-nya adalah 犬.' },
+  { id: 'h14', cat: 'hira', jp: 'ねこ', romaji: 'Neko', answer: 'Kucing', explanation: 'Kanji-nya adalah 猫.' },
+  { id: 'h15', cat: 'hira', jp: 'ほん', romaji: 'Hon', answer: 'Buku', explanation: 'Juga merupakan kanji dasar (本).' },
+  { id: 'h16', cat: 'hira', jp: 'みず', romaji: 'Mizu', answer: 'Air (putih)', explanation: 'Air biasa/dingin. Air panas disebut "Oyu".' },
+  { id: 'h17', cat: 'hira', jp: 'やすい', romaji: 'Yasui', answer: 'Murah', explanation: 'Antonimnya adalah "Takai" (mahal/tinggi).' },
+  { id: 'h18', cat: 'hira', jp: 'たかい', romaji: 'Takai', answer: 'Mahal / Tinggi', explanation: 'Bisa berarti mahal (harga) atau tinggi (fisik).' },
+  { id: 'h19', cat: 'hira', jp: 'あたらしい', romaji: 'Atarashii', answer: 'Baru', explanation: 'Antonimnya adalah "Furui" (lama/kuno).' },
+  { id: 'h20', cat: 'hira', jp: 'ふるい', romaji: 'Furui', answer: 'Lama / Kuno', explanation: 'Digunakan untuk benda, bukan orang.' },
+  { id: 'h21', cat: 'hira', jp: 'おおきい', romaji: 'Ookii', answer: 'Besar', explanation: 'Sering disingkat "Oki" dalam percakapan.' },
+  { id: 'h22', cat: 'hira', jp: 'ちいさい', romaji: 'Chiisai', answer: 'Kecil', explanation: 'Kanji-nya adalah 小さい.' },
+  { id: 'h23', cat: 'hira', jp: 'はやい', romaji: 'Hayai', answer: 'Cepat / Pagi sekali', explanation: 'Bisa berarti cepat atau sangat pagi.' },
+  { id: 'h24', cat: 'hira', jp: 'おそい', romaji: 'Osoi', answer: 'Lambat / Terlambat', explanation: 'Antonim dari Hayai.' },
+  { id: 'h25', cat: 'hira', jp: 'みる', romaji: 'Miru', answer: 'Melihat / Menonton', explanation: 'Digunakan untuk menonton TV juga.' },
+  { id: 'h26', cat: 'hira', jp: 'きく', romaji: 'Kiku', answer: 'Mendengar / Bertanya', explanation: 'Konteks menentukan arti: mendengar atau bertanya.' },
+  { id: 'h27', cat: 'hira', jp: 'はなす', romaji: 'Hanasu', answer: 'Berbicara', explanation: 'Bentuk sopan: "Hanashimasu".' },
+  { id: 'h28', cat: 'hira', jp: 'かく', romaji: 'Kaku', answer: 'Menulis', explanation: 'Bentuk sopan: "Kakimasu".' },
+  { id: 'h29', cat: 'hira', jp: 'よむ', romaji: 'Yomu', answer: 'Membaca', explanation: 'Bentuk sopan: "Yomimasu".' },
+  { id: 'h30', cat: 'hira', jp: 'かう', romaji: 'Kau', answer: 'Membeli', explanation: 'Jangan disamakan dengan "Kau" (Inggris: sapi).' },
+  { id: 'h31', cat: 'hira', jp: 'うる', romaji: 'Uru', answer: 'Menjual', explanation: 'Bentuk sopan: "Urimasu".' },
+  { id: 'h32', cat: 'hira', jp: 'あける', romaji: 'Akeru', answer: 'Membuka', explanation: 'Digunakan untuk membuka pintu, kotak, dll.' },
+  { id: 'h33', cat: 'hira', jp: 'しめる', romaji: 'Shimeru', answer: 'Menutup', explanation: 'Antonim dari Akeru.' },
+  { id: 'h34', cat: 'hira', jp: 'おきる', romaji: 'Okiru', answer: 'Bangun tidur', explanation: 'Bentuk sopan: "Okimasu".' },
+  { id: 'h35', cat: 'hira', jp: 'ねる', romaji: 'Neru', answer: 'Tidur', explanation: 'Bentuk sopan: "Nemasu".' },
+  { id: 'h36', cat: 'hira', jp: 'くる', romaji: 'Kuru', answer: 'Datang', explanation: 'Kata kerja tidak beraturan. Sopan: "Kimasu".' },
+  { id: 'h37', cat: 'hira', jp: 'かえる', romaji: 'Kaeru', answer: 'Pulang / Kembali', explanation: 'Bentuk sopan: "Kaerimasu".' },
+  { id: 'h38', cat: 'hira', jp: 'はたらく', romaji: 'Hataraku', answer: 'Bekerja', explanation: 'Bentuk sopan: "Hatarakimasu".' },
+  { id: 'h39', cat: 'hira', jp: 'あそぶ', romaji: 'Asobu', answer: 'Bermain', explanation: 'Juga bisa berarti hang out.' },
+  { id: 'h40', cat: 'hira', jp: 'べんきょうする', romaji: 'Benkyousuru', answer: 'Belajar', explanation: 'Gabungan kata benda "Benkyou" + kata kerja "Suru".' },
+  { id: 'h41', cat: 'hira', jp: 'すき', romaji: 'Suki', answer: 'Suka / Menyukai', explanation: 'Bukan kata kerja, ini kata sifat-na.' },
+  { id: 'h42', cat: 'hira', jp: 'きらい', romaji: 'Kirai', answer: 'Tidak suka / Benci', explanation: 'Antonim dari Suki.' },
+  { id: 'h43', cat: 'hira', jp: 'じょうず', romaji: 'Jouzu', answer: 'Pandai / Ahli', explanation: 'Digunakan untuk memuji orang lain.' },
+  { id: 'h44', cat: 'hira', jp: 'へた', romaji: 'Heta', answer: 'Tidak pandai / Buruk', explanation: 'Antonim dari Jouzu.' },
+  { id: 'h45', cat: 'hira', jp: 'いそがしい', romaji: 'Isogashii', answer: 'Sibuk', explanation: 'Sering diucapkan saat menolak ajakan.' },
+  { id: 'h46', cat: 'hira', jp: 'ひま', romaji: 'Hima', answer: 'Senggang / Kosong', explanation: 'Bisa juga berarti bosan karena tidak ada kegiatan.' },
+  { id: 'h47', cat: 'hira', jp: 'げんき', romaji: 'Genki', answer: 'Sehat / Bersemangat', explanation: 'Sering digunakan dalam salam "Ogenki desuka?".' },
+  { id: 'h48', cat: 'hira', jp: 'つかれた', romaji: 'Tsukareta', answer: 'Lelah / Capek', explanation: 'Bentuk lampau dari Tsukareru.' },
+  { id: 'h49', cat: 'hira', jp: 'ねむい', romaji: 'Nemui', answer: 'Mengantuk', explanation: 'Dari akar kata "Nemu" (tidur).' },
+  { id: 'h50', cat: 'hira', jp: 'さむい', romaji: 'Samui', answer: 'Dingin (udara)', explanation: 'Khusus untuk suhu udara/cuaca. Benda dingin: "Tsumetai".' },
+  { id: 'h51', cat: 'hira', jp: 'あつい', romaji: 'Atsui', answer: 'Panas', explanation: 'Bisa berarti panas (cuaca) atau panas (benda/makanan).' },
+  { id: 'h52', cat: 'hira', jp: 'たのしい', romaji: 'Tanoshii', answer: 'Menyenangkan', explanation: 'Sering diucapkan setelah kegiatan yang seru.' },
+  { id: 'h53', cat: 'hira', jp: 'かなしい', romaji: 'Kanashii', answer: 'Sedih', explanation: 'Ungkapan perasaan.' },
+  { id: 'h54', cat: 'hira', jp: 'うれしい', romaji: 'Ureshii', answer: 'Senang / Gembira', explanation: 'Perasaan senang karena sesuatu hal.' },
+  { id: 'h55', cat: 'hira', jp: 'こわい', romaji: 'Kowai', answer: 'Menakutkan / Takut', explanation: 'Jangan disamakan dengan "Kawaii" (imut)!' },
+  { id: 'h56', cat: 'hira', jp: 'むずかしい', romaji: 'Muzukashii', answer: 'Sulit / Susah', explanation: 'Antonimnya adalah "Yasashii" (mudah).' },
+  { id: 'h57', cat: 'hira', jp: 'やさしい', romaji: 'Yasashii', answer: 'Mudah / Baik hati', explanation: 'Dua arti: mudah (soal) atau baik hati (orang).' },
+  { id: 'h58', cat: 'hira', jp: 'おもしろい', romaji: 'Omoshiroi', answer: 'Menarik / Lucu', explanation: 'Bisa berarti menarik atau menghibur.' },
+  { id: 'h59', cat: 'hira', jp: 'つまらない', romaji: 'Tsumaranai', answer: 'Membosankan', explanation: 'Antonim dari Omoshiroi.' },
+  { id: 'h60', cat: 'hira', jp: 'ひと', romaji: 'Hito', answer: 'Orang', explanation: 'Bentuk umum. Kanji: 人.' },
+  { id: 'h61', cat: 'hira', jp: 'こども', romaji: 'Kodomo', answer: 'Anak-anak', explanation: 'Ko = anak, Domo = jamak.' },
+  { id: 'h62', cat: 'hira', jp: 'おとな', romaji: 'Otona', answer: 'Orang dewasa', explanation: 'Antonim dari Kodomo.' },
+  { id: 'h63', cat: 'hira', jp: 'ともだち', romaji: 'Tomodachi', answer: 'Teman', explanation: 'Salah satu kata Jepang paling terkenal di dunia.' },
+  { id: 'h64', cat: 'hira', jp: 'かぞく', romaji: 'Kazoku', answer: 'Keluarga', explanation: 'Anggota keluarga biasanya memiliki sebutan spesifik.' },
+  { id: 'h65', cat: 'hira', jp: 'ちち', romaji: 'Chichi', answer: 'Ayah (sendiri)', explanation: 'Untuk menyebut ayah kita sendiri ke orang lain.' },
+  { id: 'h66', cat: 'hira', jp: 'はは', romaji: 'Haha', answer: 'Ibu (sendiri)', explanation: 'Untuk menyebut ibu kita sendiri ke orang lain.' },
+  { id: 'h67', cat: 'hira', jp: 'あに', romaji: 'Ani', answer: 'Kakak laki-laki (sendiri)', explanation: 'Untuk menyebut kakak laki sendiri ke orang lain.' },
+  { id: 'h68', cat: 'hira', jp: 'あね', romaji: 'Ane', answer: 'Kakak perempuan (sendiri)', explanation: 'Untuk menyebut kakak perempuan ke orang lain.' },
+  { id: 'h69', cat: 'hira', jp: 'おとうと', romaji: 'Otouto', answer: 'Adik laki-laki', explanation: 'Berlaku untuk adik laki-laki kita sendiri.' },
+  { id: 'h70', cat: 'hira', jp: 'いもうと', romaji: 'Imouto', answer: 'Adik perempuan', explanation: 'Berlaku untuk adik perempuan kita sendiri.' },
+  { id: 'h71', cat: 'hira', jp: 'きょう', romaji: 'Kyou', answer: 'Hari ini', explanation: 'Juga bisa ditulis dalam kanji 今日.' },
+  { id: 'h72', cat: 'hira', jp: 'きのう', romaji: 'Kinou', answer: 'Kemarin', explanation: 'Kanji: 昨日.' },
+  { id: 'h73', cat: 'hira', jp: 'あした', romaji: 'Ashita', answer: 'Besok', explanation: 'Juga bisa diucapkan "Asu".' },
+  { id: 'h74', cat: 'hira', jp: 'いま', romaji: 'Ima', answer: 'Sekarang', explanation: 'Kanji: 今.' },
+  { id: 'h75', cat: 'hira', jp: 'あさ', romaji: 'Asa', answer: 'Pagi', explanation: 'Kanji: 朝.' },
+  { id: 'h76', cat: 'hira', jp: 'ひる', romaji: 'Hiru', answer: 'Siang', explanation: 'Kanji: 昼.' },
+  { id: 'h77', cat: 'hira', jp: 'よる', romaji: 'Yoru', answer: 'Malam', explanation: 'Kanji: 夜.' },
+  { id: 'h78', cat: 'hira', jp: 'まいにち', romaji: 'Mainichi', answer: 'Setiap hari', explanation: 'Kanji: 毎日. Mai = setiap.' },
+  { id: 'h79', cat: 'hira', jp: 'せんしゅう', romaji: 'Senshuu', answer: 'Minggu lalu', explanation: 'Kanji: 先週.' },
+  { id: 'h80', cat: 'hira', jp: 'らいしゅう', romaji: 'Raishuu', answer: 'Minggu depan', explanation: 'Kanji: 来週.' },
+  { id: 'h81', cat: 'hira', jp: 'いえ', romaji: 'Ie', answer: 'Rumah', explanation: 'Kanji: 家. Bisa juga dibaca "Uchi".' },
+  { id: 'h82', cat: 'hira', jp: 'がっこう', romaji: 'Gakkou', answer: 'Sekolah', explanation: 'Kanji: 学校.' },
+  { id: 'h83', cat: 'hira', jp: 'としょかん', romaji: 'Toshokan', answer: 'Perpustakaan', explanation: 'Kanji: 図書館.' },
+  { id: 'h84', cat: 'hira', jp: 'びょういん', romaji: 'Byouin', answer: 'Rumah sakit', explanation: 'Jangan disamakan dengan Biyouin (salon kecantikan)!' },
+  { id: 'h85', cat: 'hira', jp: 'えき', romaji: 'Eki', answer: 'Stasiun', explanation: 'Kanji: 駅. Jepang punya jaringan kereta terluas.' },
+  { id: 'h86', cat: 'hira', jp: 'でんしゃ', romaji: 'Densha', answer: 'Kereta listrik', explanation: 'Kanji: 電車.' },
+  { id: 'h87', cat: 'hira', jp: 'くるま', romaji: 'Kuruma', answer: 'Mobil', explanation: 'Kanji: 車.' },
+  { id: 'h88', cat: 'hira', jp: 'じてんしゃ', romaji: 'Jitensha', answer: 'Sepeda', explanation: 'Kanji: 自転車. Sangat populer di Jepang.' },
+  { id: 'h89', cat: 'hira', jp: 'ちず', romaji: 'Chizu', answer: 'Peta', explanation: 'Kanji: 地図. Jangan disamakan dengan "Chiiizu" (keju).' },
+  { id: 'h90', cat: 'hira', jp: 'てんき', romaji: 'Tenki', answer: 'Cuaca', explanation: 'Kanji: 天気. Tenki ga ii = cuacanya bagus.' },
+  { id: 'h91', cat: 'hira', jp: 'あめ', romaji: 'Ame', answer: 'Hujan / Permen', explanation: 'Dua arti berbeda tergantung nada pengucapan.' },
+  { id: 'h92', cat: 'hira', jp: 'ゆき', romaji: 'Yuki', answer: 'Salju', explanation: 'Kanji: 雪. Banyak di Hokkaido saat musim dingin.' },
+  { id: 'h93', cat: 'hira', jp: 'はな', romaji: 'Hana', answer: 'Bunga / Hidung', explanation: 'Dua arti: bunga atau hidung (nada berbeda).' },
+  { id: 'h94', cat: 'hira', jp: 'き', romaji: 'Ki', answer: 'Pohon', explanation: 'Kanji: 木.' },
+  { id: 'h95', cat: 'hira', jp: 'とり', romaji: 'Tori', answer: 'Burung / Ayam', explanation: 'Bisa berarti burung atau daging ayam.' },
+  { id: 'h96', cat: 'hira', jp: 'さかな', romaji: 'Sakana', answer: 'Ikan', explanation: 'Kanji: 魚. Jepang terkenal konsumsi ikan yang tinggi.' },
+  { id: 'h97', cat: 'hira', jp: 'やさい', romaji: 'Yasai', answer: 'Sayuran', explanation: 'Kanji: 野菜.' },
+  { id: 'h98', cat: 'hira', jp: 'くだもの', romaji: 'Kudamono', answer: 'Buah-buahan', explanation: 'Kanji: 果物. Buah di Jepang bisa sangat mahal.' },
+  { id: 'h99', cat: 'hira', jp: 'みせ', romaji: 'Mise', answer: 'Toko', explanation: 'Kanji: 店.' },
+  { id: 'h100', cat: 'hira', jp: 'おかね', romaji: 'Okane', answer: 'Uang', explanation: 'Kanji: お金. "O" adalah awalan sopan.' },
+  { id: 'h101', cat: 'hira', jp: 'あか', romaji: 'Aka', answer: 'Merah', explanation: 'Kata sifat i-nya adalah Akai (赤い).' },
+  { id: 'h102', cat: 'hira', jp: 'あお', romaji: 'Ao', answer: 'Biru', explanation: 'Kata sifat i-nya adalah Aoi (青い).' },
+  { id: 'h103', cat: 'hira', jp: 'しろ', romaji: 'Shiro', answer: 'Putih', explanation: 'Kata sifat i-nya adalah Shiroi (白い).' },
+  { id: 'h104', cat: 'hira', jp: 'くろ', romaji: 'Kuro', answer: 'Hitam', explanation: 'Kata sifat i-nya adalah Kuroi (黒い).' },
+  { id: 'h105', cat: 'hira', jp: 'きいろ', romaji: 'Kiiro', answer: 'Kuning', explanation: 'Kata sifat i-nya adalah Kiiroi (黄色い).' },
+  { id: 'h106', cat: 'hira', jp: 'みどり', romaji: 'Midori', answer: 'Hijau', explanation: 'Merupakan kata benda.' },
+  { id: 'h107', cat: 'hira', jp: 'ちゃいろ', romaji: 'Chairo', answer: 'Cokelat', explanation: 'Dari kata Cha (teh) dan Iro (warna).' },
+  { id: 'h108', cat: 'hira', jp: 'あたま', romaji: 'Atama', answer: 'Kepala', explanation: 'Atama ga ii berarti pintar.' },
+  { id: 'h109', cat: 'hira', jp: 'かお', romaji: 'Kao', answer: 'Wajah', explanation: 'Juga bisa berarti raut wajah.' },
+  { id: 'h110', cat: 'hira', jp: 'め', romaji: 'Me', answer: 'Mata', explanation: 'Kanji-nya adalah 目.' },
+  { id: 'h111', cat: 'hira', jp: 'みみ', romaji: 'Mimi', answer: 'Telinga', explanation: 'Kanji-nya adalah 耳.' },
+  { id: 'h112', cat: 'hira', jp: 'くち', romaji: 'Kuchi', answer: 'Mulut', explanation: 'Kanji-nya adalah 口.' },
+  { id: 'h113', cat: 'hira', jp: 'は', romaji: 'Ha', answer: 'Gigi', explanation: 'Juga bisa berarti daun (nada berbeda).' },
+  { id: 'h114', cat: 'hira', jp: 'て', romaji: 'Te', answer: 'Tangan', explanation: 'Kanji-nya adalah 手.' },
+  { id: 'h115', cat: 'hira', jp: 'あし', romaji: 'Ashi', answer: 'Kaki', explanation: 'Juga berarti langkah.' },
+  { id: 'h116', cat: 'hira', jp: 'からだ', romaji: 'Karada', answer: 'Tubuh', explanation: 'Kanji-nya adalah 体.' },
+  { id: 'h117', cat: 'hira', jp: 'うま', romaji: 'Uma', answer: 'Kuda', explanation: 'Kanji-nya adalah 馬.' },
+  { id: 'h118', cat: 'hira', jp: 'うし', romaji: 'Ushi', answer: 'Sapi', explanation: 'Kanji-nya adalah 牛.' },
+  { id: 'h119', cat: 'hira', jp: 'ぶた', romaji: 'Buta', answer: 'Babi', explanation: 'Kanji-nya adalah 豚.' },
+  { id: 'h120', cat: 'hira', jp: 'さる', romaji: 'Saru', answer: 'Monyet', explanation: 'Kanji-nya adalah 猿.' },
+  { id: 'h121', cat: 'hira', jp: 'くま', romaji: 'Kuma', answer: 'Beruang', explanation: 'Kanji-nya adalah 熊.' },
+  { id: 'h122', cat: 'hira', jp: 'ねずみ', romaji: 'Nezumi', answer: 'Tikus', explanation: 'Kanji-nya adalah 鼠.' },
+  { id: 'h123', cat: 'hira', jp: 'うさぎ', romaji: 'Usagi', answer: 'Kelinci', explanation: 'Kanji-nya adalah 兎.' },
+  { id: 'h124', cat: 'hira', jp: 'くも', romaji: 'Kumo', answer: 'Awan / Laba-laba', explanation: 'Dua arti tergantung konteks.' },
+  { id: 'h125', cat: 'hira', jp: 'ほし', romaji: 'Hoshi', answer: 'Bintang', explanation: 'Kanji-nya adalah 星.' },
+  { id: 'h126', cat: 'hira', jp: 'つき', romaji: 'Tsuki', answer: 'Bulan', explanation: 'Bisa berarti bulan (satelit) atau bulan (kalender).' },
+  { id: 'h127', cat: 'hira', jp: 'もり', romaji: 'Mori', answer: 'Hutan', explanation: 'Hutan yang lebat.' },
+  { id: 'h128', cat: 'hira', jp: 'はやし', romaji: 'Hayashi', answer: 'Hutan kecil', explanation: 'Hutan yang tidak terlalu lebat.' },
+  { id: 'h129', cat: 'hira', jp: 'ふく', romaji: 'Fuku', answer: 'Pakaian', explanation: 'Bisa merujuk pada pakaian ala barat.' },
+  { id: 'h130', cat: 'hira', jp: 'ぼうし', romaji: 'Boushi', answer: 'Topi', explanation: 'Kata kerja untuk memakai topi adalah Kaburu.' },
+  { id: 'h131', cat: 'hira', jp: 'くつ', romaji: 'Kutsu', answer: 'Sepatu', explanation: 'Kanji-nya adalah 靴.' },
+  { id: 'h132', cat: 'hira', jp: 'くつした', romaji: 'Kutsushita', answer: 'Kaos kaki', explanation: 'Secara harfiah berarti di bawah sepatu.' },
+  { id: 'h133', cat: 'hira', jp: 'かさ', romaji: 'Kasa', answer: 'Payung', explanation: 'Sering digunakan di musim hujan (Tsuyu).' },
+  { id: 'h134', cat: 'hira', jp: 'かばん', romaji: 'Kaban', answer: 'Tas', explanation: 'Kanji-nya adalah 鞄.' },
+  { id: 'h135', cat: 'hira', jp: 'めがね', romaji: 'Megane', answer: 'Kacamata', explanation: 'Kata kerja pakainya adalah Kakeru.' },
+  { id: 'h136', cat: 'hira', jp: 'とけい', romaji: 'Tokei', answer: 'Jam', explanation: 'Bisa jam dinding atau jam tangan.' },
+  { id: 'h137', cat: 'hira', jp: 'ごはん', romaji: 'Gohan', answer: 'Nasi / Makan', explanation: 'Asagohan = sarapan.' },
+  { id: 'h138', cat: 'hira', jp: 'にく', romaji: 'Niku', answer: 'Daging', explanation: 'Gyuuniku = daging sapi.' },
+  { id: 'h139', cat: 'hira', jp: 'たまご', romaji: 'Tamago', answer: 'Telur', explanation: 'Sering dimakan mentah dengan nasi di Jepang.' },
+  { id: 'h140', cat: 'hira', jp: 'しお', romaji: 'Shio', answer: 'Garam', explanation: 'Bumbu dasar masakan.' },
+  { id: 'h141', cat: 'hira', jp: 'さとう', romaji: 'Satou', answer: 'Gula', explanation: 'Bumbu untuk rasa manis.' },
+  { id: 'h142', cat: 'hira', jp: 'おちゃ', romaji: 'Ocha', answer: 'Teh', explanation: 'Biasanya merujuk pada teh hijau Jepang.' },
+  { id: 'h143', cat: 'hira', jp: 'さけ', romaji: 'Sake', answer: 'Minuman keras / Salmon', explanation: 'Tergantung konteks (alkohol atau ikan).' },
+  { id: 'h144', cat: 'hira', jp: 'へや', romaji: 'Heya', answer: 'Kamar / Ruangan', explanation: 'Kanji-nya adalah 部屋.' },
+  { id: 'h145', cat: 'hira', jp: 'まど', romaji: 'Mado', answer: 'Jendela', explanation: 'Kanji-nya adalah 窓.' },
+  { id: 'h146', cat: 'hira', jp: 'と', romaji: 'To', answer: 'Pintu', explanation: 'Pintu tradisional Jepang.' },
+  { id: 'h147', cat: 'hira', jp: 'かべ', romaji: 'Kabe', answer: 'Dinding', explanation: 'Kanji-nya adalah 壁.' },
+  { id: 'h148', cat: 'hira', jp: 'ゆか', romaji: 'Yuka', answer: 'Lantai', explanation: 'Kanji-nya adalah 床.' },
+  { id: 'h149', cat: 'hira', jp: 'だいどころ', romaji: 'Daidokoro', answer: 'Dapur', explanation: 'Tempat memasak.' },
+  { id: 'h150', cat: 'hira', jp: 'おふろ', romaji: 'Ofuro', answer: 'Bak mandi', explanation: 'Orang Jepang suka berendam di ofuro.' },
+  { id: 'h151', cat: 'hira', jp: 'うたう', romaji: 'Utau', answer: 'Menyanyi', explanation: 'Bentuk sopan: Utaimasu.' },
+  { id: 'h152', cat: 'hira', jp: 'およぐ', romaji: 'Oyogu', answer: 'Berenang', explanation: 'Bentuk sopan: Oyogimasu.' },
+  { id: 'h153', cat: 'hira', jp: 'はしる', romaji: 'Hashiru', answer: 'Berlari', explanation: 'Pengecualian kata kerja kelompok 1.' },
+  { id: 'h154', cat: 'hira', jp: 'あるく', romaji: 'Aruku', answer: 'Berjalan', explanation: 'Bentuk sopan: Arukimasu.' },
+  { id: 'h155', cat: 'hira', jp: 'とぶ', romaji: 'Tobu', answer: 'Terbang / Melompat', explanation: 'Bentuk sopan: Tobimasu.' },
+  { id: 'h156', cat: 'hira', jp: 'つくる', romaji: 'Tsukuru', answer: 'Membuat', explanation: 'Bentuk sopan: Tsukurimasu.' },
+  { id: 'h157', cat: 'hira', jp: 'つかう', romaji: 'Tsukau', answer: 'Menggunakan', explanation: 'Bentuk sopan: Tsukaimasu.' },
+  { id: 'h158', cat: 'hira', jp: 'おしえる', romaji: 'Oshieru', answer: 'Mengajar', explanation: 'Juga berarti memberitahu informasi.' },
+  { id: 'h159', cat: 'hira', jp: 'ならう', romaji: 'Narau', answer: 'Belajar', explanation: 'Belajar dari seseorang (guru).' },
+  { id: 'h160', cat: 'hira', jp: 'かす', romaji: 'Kasu', answer: 'Meminjamkan', explanation: 'Bentuk sopan: Kashimasu.' },
+  { id: 'h161', cat: 'hira', jp: 'かりる', romaji: 'Kariru', answer: 'Meminjam', explanation: 'Kata kerja kelompok 2.' },
+  { id: 'h162', cat: 'hira', jp: 'おくる', romaji: 'Okuru', answer: 'Mengirim', explanation: 'Bisa mengirim barang atau mengantar orang.' },
+  { id: 'h163', cat: 'hira', jp: 'もらう', romaji: 'Morau', answer: 'Menerima', explanation: 'Menerima dari orang lain.' },
+  { id: 'h164', cat: 'hira', jp: 'あげる', romaji: 'Ageru', answer: 'Memberi', explanation: 'Memberi ke orang lain.' },
+  { id: 'h165', cat: 'hira', jp: 'くれる', romaji: 'Kureru', answer: 'Memberi (ke saya)', explanation: 'Seseorang memberi kepada pembicara.' },
+  { id: 'h166', cat: 'hira', jp: 'のぼる', romaji: 'Noboru', answer: 'Mendaki / Naik', explanation: 'Seperti mendaki gunung (Yama ni noboru).' },
+  { id: 'h167', cat: 'hira', jp: 'さがる', romaji: 'Sagaru', answer: 'Turun', explanation: 'Intransitif (harga turun, suhu turun).' },
+  { id: 'h168', cat: 'hira', jp: 'つける', romaji: 'Tsukeru', answer: 'Menyalakan', explanation: 'Menyalakan lampu/TV.' },
+  { id: 'h169', cat: 'hira', jp: 'けす', romaji: 'Kesu', answer: 'Mematikan', explanation: 'Mematikan lampu atau menghapus tulisan.' },
+  { id: 'h170', cat: 'hira', jp: 'あく', romaji: 'Aku', answer: 'Terbuka', explanation: 'Pintu terbuka (intransitif).' },
+  { id: 'h171', cat: 'hira', jp: 'しまる', romaji: 'Shimaru', answer: 'Tertutup', explanation: 'Pintu tertutup (intransitif).' },
+  { id: 'h172', cat: 'hira', jp: 'はじまる', romaji: 'Hajimaru', answer: 'Dimulai', explanation: 'Acara dimulai (intransitif).' },
+  { id: 'h173', cat: 'hira', jp: 'おわる', romaji: 'Owaru', answer: 'Selesai', explanation: 'Acara selesai (intransitif).' },
+  { id: 'h174', cat: 'hira', jp: 'おもいだす', romaji: 'Omoidasu', answer: 'Teringat', explanation: 'Mengingat sesuatu dari masa lalu.' },
+  { id: 'h175', cat: 'hira', jp: 'かんがえる', romaji: 'Kangaeru', answer: 'Berpikir', explanation: 'Memikirkan atau mempertimbangkan.' },
+  { id: 'h176', cat: 'hira', jp: 'わすれる', romaji: 'Wasureru', answer: 'Lupa', explanation: 'Lupa membawa barang atau lupa ingatan.' },
+  { id: 'h177', cat: 'hira', jp: 'おぼえる', romaji: 'Oboeru', answer: 'Mengingat', explanation: 'Menghafal sesuatu (aktif).' },
+  { id: 'h178', cat: 'hira', jp: 'ひろい', romaji: 'Hiroi', answer: 'Luas', explanation: 'Ruangan atau area yang luas.' },
+  { id: 'h179', cat: 'hira', jp: 'せまい', romaji: 'Semai', answer: 'Sempit', explanation: 'Antonim dari Hiroi.' },
+  { id: 'h180', cat: 'hira', jp: 'ふかい', romaji: 'Fukai', answer: 'Dalam', explanation: 'Sungai atau laut yang dalam.' },
+  { id: 'h181', cat: 'hira', jp: 'あさい', romaji: 'Asai', answer: 'Dangkal', explanation: 'Antonim dari Fukai.' },
+  { id: 'h182', cat: 'hira', jp: 'とおい', romaji: 'Tooi', answer: 'Jauh', explanation: 'Jarak yang jauh.' },
+  { id: 'h183', cat: 'hira', jp: 'ちかい', romaji: 'Chikai', answer: 'Dekat', explanation: 'Jarak yang dekat.' },
+  { id: 'h184', cat: 'hira', jp: 'おもい', romaji: 'Omoi', answer: 'Berat', explanation: 'Berat secara fisik (benda).' },
+  { id: 'h185', cat: 'hira', jp: 'かるい', romaji: 'Karui', answer: 'Ringan', explanation: 'Antonim dari Omoi.' },
+  { id: 'h186', cat: 'hira', jp: 'あつい', romaji: 'Atsui', answer: 'Tebal', explanation: 'Buku atau kertas yang tebal.' },
+  { id: 'h187', cat: 'hira', jp: 'うすい', romaji: 'Usui', answer: 'Tipis', explanation: 'Warna yang tipis atau benda yang tipis.' },
+  { id: 'h188', cat: 'hira', jp: 'ふとい', romaji: 'Futoi', answer: 'Tebal / Gemuk', explanation: 'Silinder/garis tebal.' },
+  { id: 'h189', cat: 'hira', jp: 'ほそい', romaji: 'Hosoi', answer: 'Kurus / Tipis', explanation: 'Garis yang tipis atau kaki kurus.' },
+  { id: 'h190', cat: 'hira', jp: 'あかるい', romaji: 'Akarui', answer: 'Terang / Ceria', explanation: 'Bisa merujuk ke cahaya atau kepribadian.' },
+  { id: 'h191', cat: 'hira', jp: 'くらい', romaji: 'Kurai', answer: 'Gelap', explanation: 'Antonim dari Akarui.' },
+  { id: 'h192', cat: 'hira', jp: 'きたない', romaji: 'Kitanai', answer: 'Kotor', explanation: 'Antonim dari Kirei (bersih).' },
+  { id: 'h193', cat: 'hira', jp: 'きれい', romaji: 'Kirei', answer: 'Cantik / Bersih', explanation: 'Kata sifat Na.' },
+  { id: 'h194', cat: 'hira', jp: 'しずか', romaji: 'Shizuka', answer: 'Tenang / Sepi', explanation: 'Kata sifat Na.' },
+  { id: 'h195', cat: 'hira', jp: 'にぎやか', romaji: 'Nigiyaka', answer: 'Ramai', explanation: 'Kata sifat Na.' },
+  { id: 'h196', cat: 'hira', jp: 'べんり', romaji: 'Benri', answer: 'Praktis', explanation: 'Kata sifat Na.' },
+  { id: 'h197', cat: 'hira', jp: 'ふべん', romaji: 'Fuben', answer: 'Tidak praktis', explanation: 'Kata sifat Na.' },
+  { id: 'h198', cat: 'hira', jp: 'だれ', romaji: 'Dare', answer: 'Siapa', explanation: 'Kata tanya untuk orang.' },
+  { id: 'h199', cat: 'hira', jp: 'なに', romaji: 'Nani', answer: 'Apa', explanation: 'Kata tanya untuk benda/hal.' },
+  { id: 'h200', cat: 'hira', jp: 'いつ', romaji: 'Itsu', answer: 'Kapan', explanation: 'Kata tanya untuk waktu.' },
+  { id: 'h201', cat: 'hira', jp: 'どこ', romaji: 'Doko', answer: 'Di mana', explanation: 'Kata tanya untuk tempat.' },
+  { id: 'h202', cat: 'hira', jp: 'どうして', romaji: 'Doushite', answer: 'Mengapa', explanation: 'Kata tanya untuk alasan.' },
+  { id: 'h203', cat: 'hira', jp: 'なぜ', romaji: 'Naze', answer: 'Kenapa', explanation: 'Sama dengan Doushite, tapi lebih formal.' },
+  { id: 'h204', cat: 'hira', jp: 'どう', romaji: 'Dou', answer: 'Bagaimana', explanation: 'Dou desuka? (Bagaimana pendapatmu?)' },
+  { id: 'h205', cat: 'hira', jp: 'どれ', romaji: 'Dore', answer: 'Yang mana', explanation: 'Pilihan dari 3 benda atau lebih.' },
+  { id: 'h206', cat: 'hira', jp: 'どの', romaji: 'Dono', answer: '... yang mana', explanation: 'Harus diikuti kata benda.' },
+  { id: 'h207', cat: 'hira', jp: 'どんな', romaji: 'Donna', answer: 'Seperti apa', explanation: 'Menanyakan ciri/sifat.' },
+  { id: 'h208', cat: 'hira', jp: 'たくさん', romaji: 'Takusan', answer: 'Banyak', explanation: 'Kata keterangan kuantitas.' },
+  { id: 'h209', cat: 'hira', jp: 'すこし', romaji: 'Sukoshi', answer: 'Sedikit', explanation: 'Kata keterangan kuantitas.' },
+  { id: 'h210', cat: 'hira', jp: 'ちょっと', romaji: 'Chotto', answer: 'Sebentar', explanation: 'Sangat sering dipakai dalam percakapan kasual.' },
+  { id: 'h211', cat: 'hira', jp: 'とても', romaji: 'Totemo', answer: 'Sangat', explanation: 'Diikuti bentuk positif.' },
+  { id: 'h212', cat: 'hira', jp: 'あまり', romaji: 'Amari', answer: 'Tidak terlalu', explanation: 'Harus diikuti bentuk negatif.' },
+  { id: 'h213', cat: 'hira', jp: 'ぜんぜん', romaji: 'Zenzen', answer: 'Sama sekali tidak', explanation: 'Harus diikuti bentuk negatif.' },
+  { id: 'h214', cat: 'hira', jp: 'いつも', romaji: 'Itsumo', answer: 'Selalu', explanation: 'Keterangan frekuensi waktu.' },
+  { id: 'h215', cat: 'hira', jp: 'たぶん', romaji: 'Tabun', answer: 'Mungkin', explanation: 'Mengekspresikan ketidakpastian.' },
+  { id: 'h216', cat: 'hira', jp: 'ほんとうに', romaji: 'Hontouni', answer: 'Benar-benar', explanation: 'Penekanan untuk suatu hal yang sungguh.' },
+  { id: 'h217', cat: 'hira', jp: 'だんだん', romaji: 'Dandan', answer: 'Bertahap', explanation: 'Makin lama makin (berubah).' },
+  { id: 'h218', cat: 'hira', jp: 'すぐ', romaji: 'Sugu', answer: 'Segera', explanation: 'Melakukan sesuatu tanpa jeda lama.' },
+  { id: 'h219', cat: 'hira', jp: 'また', romaji: 'Mata', answer: 'Lagi', explanation: 'Juga berarti sampai jumpa (Mata ne).' },
+  { id: 'h220', cat: 'hira', jp: 'まだ', romaji: 'Mada', answer: 'Belum / Masih', explanation: 'Tergantung kalimatnya positif/negatif.' },
+  { id: 'h221', cat: 'hira', jp: 'もう', romaji: 'Mou', answer: 'Sudah', explanation: 'Juga bisa berarti lagio (mou ichido).' },
+  { id: 'h222', cat: 'hira', jp: 'やっと', romaji: 'Yatto', answer: 'Akhirnya', explanation: 'Akhirnya (setelah usaha keras).' },
+  { id: 'h223', cat: 'hira', jp: 'もちろん', romaji: 'Mochiron', answer: 'Tentu saja', explanation: 'Mengiyakan dengan yakin.' },
+  { id: 'h224', cat: 'hira', jp: 'かならず', romaji: 'Kanarazu', answer: 'Pasti', explanation: 'Pasti (tanpa pengecualian).' },
+  { id: 'h225', cat: 'hira', jp: 'ぜったい', romaji: 'Zettai', answer: 'Mutlak', explanation: 'Sama sekali (harus/jangan).' },
+  { id: 'h226', cat: 'hira', jp: 'いちばん', romaji: 'Ichiban', answer: 'Paling', explanation: 'Paling (nomor satu).' },
+  { id: 'h227', cat: 'hira', jp: 'はじめて', romaji: 'Hajimete', answer: 'Pertama kali', explanation: 'Hajimemashite berasal dari sini.' },
+  { id: 'h228', cat: 'hira', jp: 'つぎ', romaji: 'Tsugi', answer: 'Selanjutnya', explanation: 'Tsugi no eki (stasiun berikutnya).' },
+  { id: 'h229', cat: 'hira', jp: 'さいご', romaji: 'Saigo', answer: 'Terakhir', explanation: 'Yang paling akhir.' },
+  { id: 'h230', cat: 'hira', jp: 'むかし', romaji: 'Mukashi', answer: 'Zaman dahulu', explanation: 'Mukashi mukashi = Pada zaman dahulu kala.' },
+  { id: 'h231', cat: 'hira', jp: 'びょうき', romaji: 'Byouki', answer: 'Penyakit', explanation: 'Kanji-nya 病院 untuk rumah sakit.' },
+  { id: 'h232', cat: 'hira', jp: 'くすり', romaji: 'Kusuri', answer: 'Obat', explanation: 'Kusuri o nomu (minum obat).' },
+  { id: 'h233', cat: 'hira', jp: 'かぜ', romaji: 'Kaze', answer: 'Angin / Flu', explanation: 'Kaze o hiku = Masuk angin/flu.' },
+  { id: 'h234', cat: 'hira', jp: 'いみ', romaji: 'Imi', answer: 'Arti', explanation: 'Makna suatu kata/kalimat.' },
+  { id: 'h235', cat: 'hira', jp: 'こえ', romaji: 'Koe', answer: 'Suara', explanation: 'Suara manusia atau hewan.' },
+  { id: 'h236', cat: 'hira', jp: 'おと', romaji: 'Oto', answer: 'Suara (benda)', explanation: 'Suara benda mati (mesin, dsb).' },
+  { id: 'h237', cat: 'hira', jp: 'ゆめ', romaji: 'Yume', answer: 'Mimpi', explanation: 'Yume o miru (bermimpi).' },
+  { id: 'h238', cat: 'hira', jp: 'うそ', romaji: 'Uso', answer: 'Kebohongan', explanation: 'Uso o tsuku (berbohong).' },
+  { id: 'h239', cat: 'hira', jp: 'ほんとう', romaji: 'Hontou', answer: 'Kebenaran', explanation: 'Hontou desu (Benar adanya).' },
+  { id: 'h240', cat: 'hira', jp: 'まち', romaji: 'Machi', answer: 'Kota', explanation: 'Kota yang cukup ramai.' },
+  { id: 'h241', cat: 'hira', jp: 'むら', romaji: 'Mura', answer: 'Desa', explanation: 'Pemukiman pedesaan.' },
+  { id: 'h242', cat: 'hira', jp: 'くに', romaji: 'Kuni', answer: 'Negara', explanation: 'Negara asal/tanah air.' },
+  { id: 'h243', cat: 'hira', jp: 'せかい', romaji: 'Sekai', answer: 'Dunia', explanation: 'Dunia secara global.' },
+  { id: 'h244', cat: 'hira', jp: 'そら', romaji: 'Sora', answer: 'Langit', explanation: 'Langit di atas kita.' },
+  { id: 'h245', cat: 'hira', jp: 'ほし', romaji: 'Hoshi', answer: 'Bintang', explanation: 'Benda langit.' },
+  { id: 'h246', cat: 'hira', jp: 'みち', romaji: 'Michi', answer: 'Jalan', explanation: 'Jalanan atau rute.' },
+  { id: 'h247', cat: 'hira', jp: 'はし', romaji: 'Hashi', answer: 'Jembatan / Sumpit', explanation: 'Tergantung nada (Hashi).' },
+  { id: 'h248', cat: 'hira', jp: 'いす', romaji: 'Isu', answer: 'Kursi', explanation: 'Tempat duduk.' },
+  { id: 'h249', cat: 'hira', jp: 'つくえ', romaji: 'Tsukue', answer: 'Meja', explanation: 'Meja kerja/belajar.' },
+  { id: 'h250', cat: 'hira', jp: 'かがみ', romaji: 'Kagami', answer: 'Cermin', explanation: 'Alat untuk bercermin.' },
+
+  // --- KATAKANA (250 kata) ---
+  { id: 'k1', cat: 'kata', jp: 'コーヒー', romaji: 'Koohii', answer: 'Kopi', explanation: 'Berasal dari bahasa Belanda "Koffie".' },
+  { id: 'k2', cat: 'kata', jp: 'パン', romaji: 'Pan', answer: 'Roti', explanation: 'Berasal dari bahasa Portugis "Pão".' },
+  { id: 'k3', cat: 'kata', jp: 'コンビニ', romaji: 'Konbini', answer: 'Minimarket', explanation: 'Singkatan dari "Convenience Store".' },
+  { id: 'k4', cat: 'kata', jp: 'パソコン', romaji: 'Pasokon', answer: 'Komputer / Laptop', explanation: 'Singkatan buatan Jepang dari "Personal Computer".' },
+  { id: 'k5', cat: 'kata', jp: 'スマホ', romaji: 'Sumaho', answer: 'Smartphone', explanation: 'Pemendekan kata "Sumatofon".' },
+  { id: 'k6', cat: 'kata', jp: 'アルバイト', romaji: 'Arubaito', answer: 'Kerja paruh waktu', explanation: 'Berasal dari bahasa Jerman "Arbeit".' },
+  { id: 'k7', cat: 'kata', jp: 'ホテル', romaji: 'Hoteru', answer: 'Hotel', explanation: 'Penginapan bergaya barat.' },
+  { id: 'k8', cat: 'kata', jp: 'タクシー', romaji: 'Takushii', answer: 'Taksi', explanation: 'Pintu belakang taksi di Jepang otomatis terbuka.' },
+  { id: 'k9', cat: 'kata', jp: 'カメラ', romaji: 'Kamera', answer: 'Kamera', explanation: 'Jepang produsen kamera terbesar (Sony, Canon).' },
+  { id: 'k10', cat: 'kata', jp: 'テレビ', romaji: 'Terebi', answer: 'Televisi', explanation: 'Singkatan dari Television.' },
+  { id: 'k11', cat: 'kata', jp: 'ケーキ', romaji: 'Keeki', answer: 'Kue / Cake', explanation: 'Ada tradisi memakan "Kurisumasu Keeki".' },
+  { id: 'k12', cat: 'kata', jp: 'バス', romaji: 'Basu', answer: 'Bus', explanation: 'Bus di Jepang sangat tepat waktu.' },
+  { id: 'k13', cat: 'kata', jp: 'スーパー', romaji: 'Suupaa', answer: 'Supermarket', explanation: 'Singkatan dari "Supermarket".' },
+  { id: 'k14', cat: 'kata', jp: 'トイレ', romaji: 'Toire', answer: 'Toilet', explanation: 'Dari bahasa Inggris.' },
+  { id: 'k15', cat: 'kata', jp: 'ゲーム', romaji: 'Geemu', answer: 'Game / Permainan', explanation: 'Industri Geemu Jepang sangat mendunia.' },
+  { id: 'k16', cat: 'kata', jp: 'アイスクリーム', romaji: 'Aisu kuriimu', answer: 'Es krim', explanation: 'Dari bahasa Inggris "Ice Cream".' },
+  { id: 'k17', cat: 'kata', jp: 'ジュース', romaji: 'Juusu', answer: 'Jus', explanation: 'Dari bahasa Inggris "Juice".' },
+  { id: 'k18', cat: 'kata', jp: 'ビール', romaji: 'Biiru', answer: 'Bir', explanation: 'Dari bahasa Inggris "Beer".' },
+  { id: 'k19', cat: 'kata', jp: 'ワイン', romaji: 'Wain', answer: 'Wine / Anggur', explanation: 'Dari bahasa Inggris "Wine".' },
+  { id: 'k20', cat: 'kata', jp: 'チーズ', romaji: 'Chiizu', answer: 'Keju', explanation: 'Dari bahasa Inggris "Cheese".' },
+  { id: 'k21', cat: 'kata', jp: 'バター', romaji: 'Bataa', answer: 'Mentega', explanation: 'Dari bahasa Inggris "Butter".' },
+  { id: 'k22', cat: 'kata', jp: 'サラダ', romaji: 'Sarada', answer: 'Salad', explanation: 'Dari bahasa Inggris "Salad".' },
+  { id: 'k23', cat: 'kata', jp: 'スープ', romaji: 'Suupu', answer: 'Sup', explanation: 'Dari bahasa Inggris "Soup".' },
+  { id: 'k24', cat: 'kata', jp: 'ピザ', romaji: 'Piza', answer: 'Pizza', explanation: 'Dari bahasa Italia "Pizza". Pizza Jepang punya topping unik.' },
+  { id: 'k25', cat: 'kata', jp: 'ハンバーガー', romaji: 'Hanbaagaa', answer: 'Hamburger', explanation: 'McDonalds disebut "Makku" di Jepang.' },
+  { id: 'k26', cat: 'kata', jp: 'カレー', romaji: 'Karee', answer: 'Kari', explanation: 'Kari Jepang (Kareerisu) sangat populer dan khas.' },
+  { id: 'k27', cat: 'kata', jp: 'ラーメン', romaji: 'Raamen', answer: 'Ramen', explanation: 'Mi kuah khas Jepang. Berasal dari Tiongkok.' },
+  { id: 'k28', cat: 'kata', jp: 'チキン', romaji: 'Chikin', answer: 'Ayam (daging)', explanation: 'Dari bahasa Inggris "Chicken".' },
+  { id: 'k29', cat: 'kata', jp: 'ステーキ', romaji: 'Suteeki', answer: 'Steak', explanation: 'Dari bahasa Inggris "Steak".' },
+  { id: 'k30', cat: 'kata', jp: 'アイスコーヒー', romaji: 'Aisu koohii', answer: 'Kopi es', explanation: 'Gabungan "Aisu" + "Koohii". Sangat populer di musim panas.' },
+  { id: 'k31', cat: 'kata', jp: 'テスト', romaji: 'Tesuto', answer: 'Ujian / Tes', explanation: 'Dari bahasa Inggris "Test".' },
+  { id: 'k32', cat: 'kata', jp: 'クラス', romaji: 'Kurasu', answer: 'Kelas', explanation: 'Dari bahasa Inggris "Class".' },
+  { id: 'k33', cat: 'kata', jp: 'ノート', romaji: 'Nooto', answer: 'Buku catatan', explanation: 'Dari bahasa Inggris "Note".' },
+  { id: 'k34', cat: 'kata', jp: 'ペン', romaji: 'Pen', answer: 'Pena / Bolpoin', explanation: 'Dari bahasa Inggris "Pen".' },
+  { id: 'k35', cat: 'kata', jp: 'プリント', romaji: 'Purinto', answer: 'Lembaran/Fotokopi', explanation: 'Di sekolah Jepang, lembar tugas disebut "Purinto".' },
+  { id: 'k36', cat: 'kata', jp: 'インターネット', romaji: 'Intaanetto', answer: 'Internet', explanation: 'Dari bahasa Inggris "Internet".' },
+  { id: 'k37', cat: 'kata', jp: 'メール', romaji: 'Meeru', answer: 'Email / Pesan', explanation: 'Dari bahasa Inggris "Mail".' },
+  { id: 'k38', cat: 'kata', jp: 'アプリ', romaji: 'Apuri', answer: 'Aplikasi', explanation: 'Singkatan dari "Application".' },
+  { id: 'k39', cat: 'kata', jp: 'パスワード', romaji: 'Pasuwaado', answer: 'Kata sandi', explanation: 'Dari bahasa Inggris "Password".' },
+  { id: 'k40', cat: 'kata', jp: 'ダウンロード', romaji: 'Daunroodo', answer: 'Unduh', explanation: 'Dari bahasa Inggris "Download".' },
+  { id: 'k41', cat: 'kata', jp: 'エアコン', romaji: 'Eakon', answer: 'AC / Pendingin ruangan', explanation: 'Singkatan dari "Air Conditioner".' },
+  { id: 'k42', cat: 'kata', jp: 'テーブル', romaji: 'Teburu', answer: 'Meja', explanation: 'Dari bahasa Inggris "Table".' },
+  { id: 'k43', cat: 'kata', jp: 'ソファー', romaji: 'Sofaa', answer: 'Sofa', explanation: 'Dari bahasa Inggris "Sofa".' },
+  { id: 'k44', cat: 'kata', jp: 'カーテン', romaji: 'Kaaten', answer: 'Tirai / Gorden', explanation: 'Dari bahasa Inggris "Curtain".' },
+  { id: 'k45', cat: 'kata', jp: 'シャワー', romaji: 'Shawaa', answer: 'Shower / Mandi', explanation: 'Dari bahasa Inggris "Shower".' },
+  { id: 'k46', cat: 'kata', jp: 'アパート', romaji: 'Apaato', answer: 'Apartemen', explanation: 'Dari bahasa Inggris "Apartment".' },
+  { id: 'k47', cat: 'kata', jp: 'マンション', romaji: 'Manshon', answer: 'Kondominium / Flat mewah', explanation: 'Lebih mewah dari Apaato. Dari "Mansion".' },
+  { id: 'k48', cat: 'kata', jp: 'スポーツ', romaji: 'Supootsu', answer: 'Olahraga', explanation: 'Dari bahasa Inggris "Sports".' },
+  { id: 'k49', cat: 'kata', jp: 'サッカー', romaji: 'Sakkaa', answer: 'Sepak bola', explanation: 'Dari bahasa Inggris "Soccer".' },
+  { id: 'k50', cat: 'kata', jp: 'テニス', romaji: 'Tenisu', answer: 'Tenis', explanation: 'Dari bahasa Inggris "Tennis".' },
+  { id: 'k51', cat: 'kata', jp: 'バスケットボール', romaji: 'Basuketto booru', answer: 'Bola basket', explanation: 'Sering disingkat "Basuketto".' },
+  { id: 'k52', cat: 'kata', jp: 'プール', romaji: 'Puuru', answer: 'Kolam renang', explanation: 'Dari bahasa Inggris "Pool".' },
+  { id: 'k53', cat: 'kata', jp: 'ジム', romaji: 'Jimu', answer: 'Pusat kebugaran', explanation: 'Dari bahasa Inggris "Gym".' },
+  { id: 'k54', cat: 'kata', jp: 'ランニング', romaji: 'Ranningu', answer: 'Lari / Jogging', explanation: 'Dari bahasa Inggris "Running".' },
+  { id: 'k55', cat: 'kata', jp: 'ミュージック', romaji: 'Myuujikku', answer: 'Musik', explanation: 'Dari bahasa Inggris "Music".' },
+  { id: 'k56', cat: 'kata', jp: 'ライブ', romaji: 'Raibu', answer: 'Konser / Live show', explanation: 'Dari bahasa Inggris "Live".' },
+  { id: 'k57', cat: 'kata', jp: 'シネマ', romaji: 'Shinema', answer: 'Bioskop', explanation: 'Dari bahasa Inggris "Cinema". Juga bisa "Eigakan".' },
+  { id: 'k58', cat: 'kata', jp: 'ショッピング', romaji: 'Shoppingu', answer: 'Belanja', explanation: 'Dari bahasa Inggris "Shopping".' },
+  { id: 'k59', cat: 'kata', jp: 'デパート', romaji: 'Depaato', answer: 'Department store', explanation: 'Singkatan dari "Department Store".' },
+  { id: 'k60', cat: 'kata', jp: 'レストラン', romaji: 'Resutoran', answer: 'Restoran', explanation: 'Dari bahasa Prancis "Restaurant".' },
+  { id: 'k61', cat: 'kata', jp: 'カフェ', romaji: 'Kafe', answer: 'Kafe', explanation: 'Dari bahasa Prancis "Café".' },
+  { id: 'k62', cat: 'kata', jp: 'バー', romaji: 'Baa', answer: 'Bar', explanation: 'Dari bahasa Inggris "Bar". Banyak di distrik hiburan.' },
+  { id: 'k63', cat: 'kata', jp: 'コンサート', romaji: 'Konsaato', answer: 'Konser', explanation: 'Dari bahasa Inggris "Concert".' },
+  { id: 'k64', cat: 'kata', jp: 'パーティー', romaji: 'Paatii', answer: 'Pesta', explanation: 'Dari bahasa Inggris "Party".' },
+  { id: 'k65', cat: 'kata', jp: 'プレゼント', romaji: 'Purezento', answer: 'Hadiah', explanation: 'Dari bahasa Inggris "Present".' },
+  { id: 'k66', cat: 'kata', jp: 'ドレス', romaji: 'Doresu', answer: 'Gaun', explanation: 'Dari bahasa Inggris "Dress".' },
+  { id: 'k67', cat: 'kata', jp: 'スカート', romaji: 'Sukaato', answer: 'Rok', explanation: 'Dari bahasa Inggris "Skirt".' },
+  { id: 'k68', cat: 'kata', jp: 'シャツ', romaji: 'Shatsu', answer: 'Kemeja', explanation: 'Dari bahasa Inggris "Shirt".' },
+  { id: 'k69', cat: 'kata', jp: 'ジャケット', romaji: 'Jaketto', answer: 'Jaket', explanation: 'Dari bahasa Inggris "Jacket".' },
+  { id: 'k70', cat: 'kata', jp: 'コート', romaji: 'Kooto', answer: 'Mantel / Jas', explanation: 'Dari bahasa Inggris "Coat".' },
+  { id: 'k71', cat: 'kata', jp: 'スニーカー', romaji: 'Suniikaa', answer: 'Sepatu kets', explanation: 'Dari bahasa Inggris "Sneakers".' },
+  { id: 'k72', cat: 'kata', jp: 'バッグ', romaji: 'Baggu', answer: 'Tas', explanation: 'Dari bahasa Inggris "Bag".' },
+  { id: 'k73', cat: 'kata', jp: 'アクセサリー', romaji: 'Akusesarii', answer: 'Aksesori', explanation: 'Dari bahasa Inggris "Accessory".' },
+  { id: 'k74', cat: 'kata', jp: 'ネックレス', romaji: 'Nekkuresu', answer: 'Kalung', explanation: 'Dari bahasa Inggris "Necklace".' },
+  { id: 'k75', cat: 'kata', jp: 'リング', romaji: 'Ringu', answer: 'Cincin', explanation: 'Dari bahasa Inggris "Ring".' },
+  { id: 'k76', cat: 'kata', jp: 'タオル', romaji: 'Taoru', answer: 'Handuk', explanation: 'Dari bahasa Inggris "Towel".' },
+  { id: 'k77', cat: 'kata', jp: 'ハンカチ', romaji: 'Hankachi', answer: 'Saputangan', explanation: 'Dari bahasa Inggris "Handkerchief".' },
+  { id: 'k78', cat: 'kata', jp: 'サングラス', romaji: 'Sangurasu', answer: 'Kacamata hitam', explanation: 'Dari bahasa Inggris "Sunglasses".' },
+  { id: 'k79', cat: 'kata', jp: 'マスク', romaji: 'Masuku', answer: 'Masker', explanation: 'Orang Jepang sudah biasa pakai masker jauh sebelum pandemi.' },
+  { id: 'k80', cat: 'kata', jp: 'スーツ', romaji: 'Suutsu', answer: 'Setelan jas', explanation: 'Dari bahasa Inggris "Suit". Wajib di perusahaan Jepang.' },
+  { id: 'k81', cat: 'kata', jp: 'エレベーター', romaji: 'Erebeetaa', answer: 'Lift / Elevator', explanation: 'Dari bahasa Inggris "Elevator".' },
+  { id: 'k82', cat: 'kata', jp: 'エスカレーター', romaji: 'Esukareetaa', answer: 'Eskalator', explanation: 'Dari bahasa Inggris "Escalator".' },
+  { id: 'k83', cat: 'kata', jp: 'タクシー', romaji: 'Takushii', answer: 'Taksi', explanation: 'Pintu taksi di Jepang terbuka otomatis.' },
+  { id: 'k84', cat: 'kata', jp: 'バイク', romaji: 'Baiku', answer: 'Motor', explanation: 'Dari bahasa Inggris "Bike".' },
+  { id: 'k85', cat: 'kata', jp: 'ガソリン', romaji: 'Gasorin', answer: 'Bensin', explanation: 'Dari bahasa Inggris "Gasoline".' },
+  { id: 'k86', cat: 'kata', jp: 'ドライブ', romaji: 'Doraibu', answer: 'Jalan-jalan dengan mobil', explanation: 'Dari bahasa Inggris "Drive".' },
+  { id: 'k87', cat: 'kata', jp: 'ツアー', romaji: 'Tsuaa', answer: 'Tur', explanation: 'Dari bahasa Inggris "Tour".' },
+  { id: 'k88', cat: 'kata', jp: 'パスポート', romaji: 'Pasupooto', answer: 'Paspor', explanation: 'Dari bahasa Inggris "Passport".' },
+  { id: 'k89', cat: 'kata', jp: 'チケット', romaji: 'Chiketto', answer: 'Tiket', explanation: 'Dari bahasa Inggris "Ticket".' },
+  { id: 'k90', cat: 'kata', jp: 'フライト', romaji: 'Furaito', answer: 'Penerbangan', explanation: 'Dari bahasa Inggris "Flight".' },
+  { id: 'k91', cat: 'kata', jp: 'ホームページ', romaji: 'Hoomu peeji', answer: 'Website / Halaman web', explanation: 'Di Jepang, ini berarti website, bukan homepage saja.' },
+  { id: 'k92', cat: 'kata', jp: 'ドキュメント', romaji: 'Dokyumento', answer: 'Dokumen', explanation: 'Dari bahasa Inggris "Document".' },
+  { id: 'k93', cat: 'kata', jp: 'コピー', romaji: 'Kopii', answer: 'Fotokopi / Salinan', explanation: 'Dari bahasa Inggris "Copy".' },
+  { id: 'k94', cat: 'kata', jp: 'プロジェクト', romaji: 'Purojekuto', answer: 'Proyek', explanation: 'Dari bahasa Inggris "Project".' },
+  { id: 'k95', cat: 'kata', jp: 'ミーティング', romaji: 'Miitingu', answer: 'Rapat', explanation: 'Dari bahasa Inggris "Meeting". Jepang punya banyak rapat.' },
+  { id: 'k96', cat: 'kata', jp: 'スケジュール', romaji: 'Sukejuuru', answer: 'Jadwal', explanation: 'Dari bahasa Inggris "Schedule".' },
+  { id: 'k97', cat: 'kata', jp: 'ランチ', romaji: 'Ranchi', answer: 'Makan siang', explanation: 'Dari bahasa Inggris "Lunch".' },
+  { id: 'k98', cat: 'kata', jp: 'ディナー', romaji: 'Dinaa', answer: 'Makan malam', explanation: 'Dari bahasa Inggris "Dinner".' },
+  { id: 'k99', cat: 'kata', jp: 'デザート', romaji: 'Dezaato', answer: 'Makanan penutup', explanation: 'Dari bahasa Inggris "Dessert". Berbeda dengan "Desert" (gurun).' },
+  { id: 'k100', cat: 'kata', jp: 'チョコレート', romaji: 'Chokoreeto', answer: 'Coklat', explanation: 'Dari bahasa Inggris "Chocolate". Valentine di Jepang wanita yang memberi.' },
+  { id: 'k101', cat: 'kata', jp: 'カメラマン', romaji: 'Kameraman', answer: 'Juru kamera', explanation: 'Dari bahasa Inggris "Cameraman".' },
+  { id: 'k102', cat: 'kata', jp: 'キーボード', romaji: 'Kiiboodo', answer: 'Keyboard', explanation: 'Papan ketik komputer.' },
+  { id: 'k103', cat: 'kata', jp: 'マウス', romaji: 'Mausu', answer: 'Mouse', explanation: 'Mouse komputer (bisa juga tikus peliharaan).' },
+  { id: 'k104', cat: 'kata', jp: 'モニター', romaji: 'Monitaa', answer: 'Monitor', explanation: 'Layar monitor.' },
+  { id: 'k105', cat: 'kata', jp: 'プリンター', romaji: 'Purintaa', answer: 'Printer', explanation: 'Mesin pencetak.' },
+  { id: 'k106', cat: 'kata', jp: 'システム', romaji: 'Shisutemu', answer: 'Sistem', explanation: 'Sistem komputer/aturan.' },
+  { id: 'k107', cat: 'kata', jp: 'データ', romaji: 'Deeta', answer: 'Data', explanation: 'Data digital/statistik.' },
+  { id: 'k108', cat: 'kata', jp: 'ファイル', romaji: 'Fairu', answer: 'File', explanation: 'Berkas komputer.' },
+  { id: 'k109', cat: 'kata', jp: 'フォルダー', romaji: 'Forudaa', answer: 'Folder', explanation: 'Map/folder file.' },
+  { id: 'k110', cat: 'kata', jp: 'ソフト', romaji: 'Sofuto', answer: 'Perangkat lunak', explanation: 'Singkatan dari Software.' },
+  { id: 'k111', cat: 'kata', jp: 'アカウント', romaji: 'Akaunto', answer: 'Akun', explanation: 'Akun media sosial dll.' },
+  { id: 'k112', cat: 'kata', jp: 'ログイン', romaji: 'Roguin', answer: 'Masuk / Login', explanation: 'Masuk ke sistem.' },
+  { id: 'k113', cat: 'kata', jp: 'メッセージ', romaji: 'Messeegi', answer: 'Pesan', explanation: 'Pesan teks atau lisan.' },
+  { id: 'k114', cat: 'kata', jp: 'コメント', romaji: 'Komento', answer: 'Komentar', explanation: 'Komentar di internet dll.' },
+  { id: 'k115', cat: 'kata', jp: 'シェア', romaji: 'Shea', answer: 'Bagikan / Share', explanation: 'Berbagi sesuatu.' },
+  { id: 'k116', cat: 'kata', jp: 'アニメ', romaji: 'Anime', answer: 'Animasi', explanation: 'Budaya pop Jepang yang sangat terkenal.' },
+  { id: 'k117', cat: 'kata', jp: 'マンガ', romaji: 'Manga', answer: 'Komik', explanation: 'Bisa ditulis kanji, hiragana, atau katakana.' },
+  { id: 'k118', cat: 'kata', jp: 'キャラクター', romaji: 'Kyarakutaa', answer: 'Karakter', explanation: 'Tokoh fiksi.' },
+  { id: 'k119', cat: 'kata', jp: 'グッズ', romaji: 'Guzzu', answer: 'Merchandise', explanation: 'Barang koleksi.' },
+  { id: 'k120', cat: 'kata', jp: 'イベント', romaji: 'Ibento', answer: 'Acara', explanation: 'Event pameran/konser.' },
+  { id: 'k121', cat: 'kata', jp: 'アイドル', romaji: 'Aidoru', answer: 'Idola', explanation: 'Grup penyanyi/idola.' },
+  { id: 'k122', cat: 'kata', jp: 'ファン', romaji: 'Fan', answer: 'Penggemar', explanation: 'Fans artis atau klub.' },
+  { id: 'k123', cat: 'kata', jp: 'チケット', romaji: 'Chiketto', answer: 'Tiket', explanation: 'Tiket masuk (konser/kereta).' },
+  { id: 'k124', cat: 'kata', jp: 'サイン', romaji: 'Sain', answer: 'Tanda tangan', explanation: 'Tanda tangan artis.' },
+  { id: 'k125', cat: 'kata', jp: 'フィルム', romaji: 'Firumu', answer: 'Film (kamera)', explanation: 'Roll film atau pelapis layar.' },
+  { id: 'k126', cat: 'kata', jp: 'ビデオ', romaji: 'Bideo', answer: 'Video', explanation: 'Rekaman gambar.' },
+  { id: 'k127', cat: 'kata', jp: 'ラジオ', romaji: 'Rajio', answer: 'Radio', explanation: 'Siaran radio.' },
+  { id: 'k128', cat: 'kata', jp: 'ニュース', romaji: 'Nyuusu', answer: 'Berita', explanation: 'Berita di TV atau koran.' },
+  { id: 'k129', cat: 'kata', jp: 'インタビュー', romaji: 'Intabyuu', answer: 'Wawancara', explanation: 'Wawancara resmi.' },
+  { id: 'k130', cat: 'kata', jp: 'ファッション', romaji: 'Fasshon', answer: 'Fashion', explanation: 'Mode/pakaian.' },
+  { id: 'k131', cat: 'kata', jp: 'アート', romaji: 'Aato', answer: 'Seni', explanation: 'Karya seni.' },
+  { id: 'k132', cat: 'kata', jp: 'モデル', romaji: 'Moder', answer: 'Model', explanation: 'Model pakaian atau sistem.' },
+  { id: 'k133', cat: 'kata', jp: 'スタイル', romaji: 'Sutairu', answer: 'Gaya', explanation: 'Bisa merujuk pada postur tubuh yang bagus.' },
+  { id: 'k134', cat: 'kata', jp: 'サイズ', romaji: 'Saizu', answer: 'Ukuran', explanation: 'S, M, L, dll.' },
+  { id: 'k135', cat: 'kata', jp: 'カラー', romaji: 'Karaa', answer: 'Warna', explanation: 'Pewarnaan/warna.' },
+  { id: 'k136', cat: 'kata', jp: 'デザイン', romaji: 'Dezain', answer: 'Desain', explanation: 'Rancangan visual.' },
+  { id: 'k137', cat: 'kata', jp: 'パターン', romaji: 'Pataan', answer: 'Pola', explanation: 'Pola berulang.' },
+  { id: 'k138', cat: 'kata', jp: 'メニュー', romaji: 'Menyuu', answer: 'Menu', explanation: 'Menu di restoran.' },
+  { id: 'k139', cat: 'kata', jp: 'オーダー', romaji: 'Oodaa', answer: 'Pesanan', explanation: 'Memesan makanan/barang.' },
+  { id: 'k140', cat: 'kata', jp: 'サービス', romaji: 'Saabisu', answer: 'Layanan', explanation: 'Pelayanan (bisa berarti gratisan).' },
+  { id: 'k141', cat: 'kata', jp: 'レシート', romaji: 'Reshiito', answer: 'Struk', explanation: 'Struk bukti pembelian.' },
+  { id: 'k142', cat: 'kata', jp: 'クレジットカード', romaji: 'Kurejitto kaado', answer: 'Kartu kredit', explanation: 'Alat pembayaran.' },
+  { id: 'k143', cat: 'kata', jp: 'キャッシュ', romaji: 'Kyasshu', answer: 'Uang tunai', explanation: 'Cashless = Kyasshuresu.' },
+  { id: 'k144', cat: 'kata', jp: 'パスタ', romaji: 'Pasuta', answer: 'Pasta', explanation: 'Masakan Italia.' },
+  { id: 'k145', cat: 'kata', jp: 'ソーセージ', romaji: 'Sooseeji', answer: 'Sosis', explanation: 'Makanan daging.' },
+  { id: 'k146', cat: 'kata', jp: 'スナック', romaji: 'Sunakku', answer: 'Camilan', explanation: 'Makanan ringan.' },
+  { id: 'k147', cat: 'kata', jp: 'クッキー', romaji: 'Kukkii', answer: 'Kue kering', explanation: 'Biskuit manis.' },
+  { id: 'k148', cat: 'kata', jp: 'パンケーキ', romaji: 'Pankeeki', answer: 'Panekuk', explanation: 'Pancake manis.' },
+  { id: 'k149', cat: 'kata', jp: 'ヨーグルト', romaji: 'Yooguruto', answer: 'Yoghurt', explanation: 'Susu fermentasi.' },
+  { id: 'k150', cat: 'kata', jp: 'ミルク', romaji: 'Miruku', answer: 'Susu', explanation: 'Kata lain dari Gyuunyuu.' },
+  { id: 'k151', cat: 'kata', jp: 'ティー', romaji: 'Tii', answer: 'Teh', explanation: 'Teh (biasanya teh hitam).' },
+  { id: 'k152', cat: 'kata', jp: 'コーラ', romaji: 'Koora', answer: 'Cola', explanation: 'Minuman bersoda.' },
+  { id: 'k153', cat: 'kata', jp: 'ウォーター', romaji: 'Wootaa', answer: 'Air', explanation: 'Biasa untuk air mineral kemasan.' },
+  { id: 'k154', cat: 'kata', jp: 'カップ', romaji: 'Kappu', answer: 'Cangkir', explanation: 'Cangkir (misal cup ramen).' },
+  { id: 'k155', cat: 'kata', jp: 'グラス', romaji: 'Gurasu', answer: 'Gelas', explanation: 'Gelas kaca.' },
+  { id: 'k156', cat: 'kata', jp: 'スプーン', romaji: 'Supuun', answer: 'Sendok', explanation: 'Sendok makan.' },
+  { id: 'k157', cat: 'kata', jp: 'フォーク', romaji: 'Fooku', answer: 'Garpu', explanation: 'Garpu makan.' },
+  { id: 'k158', cat: 'kata', jp: 'ナイフ', romaji: 'Naifu', answer: 'Pisau', explanation: 'Pisau meja.' },
+  { id: 'k159', cat: 'kata', jp: 'プレート', romaji: 'Pureeto', answer: 'Piring', explanation: 'Piring datar.' },
+  { id: 'k160', cat: 'kata', jp: 'フライパン', romaji: 'Furaipan', answer: 'Wajan', explanation: 'Alat masak (Frying pan).' },
+  { id: 'k161', cat: 'kata', jp: 'トースター', romaji: 'Toosutaa', answer: 'Pemanggang', explanation: 'Pemanggang roti.' },
+  { id: 'k162', cat: 'kata', jp: 'レンジ', romaji: 'Renji', answer: 'Microwave', explanation: 'Alat pemanas makanan.' },
+  { id: 'k163', cat: 'kata', jp: 'ヒーター', romaji: 'Hiitaa', answer: 'Pemanas', explanation: 'Penghangat ruangan.' },
+  { id: 'k164', cat: 'kata', jp: 'クーラー', romaji: 'Kuuraa', answer: 'Pendingin', explanation: 'AC pendingin.' },
+  { id: 'k165', cat: 'kata', jp: 'ファン', romaji: 'Fan', answer: 'Kipas', explanation: 'Kipas angin (berbeda tulisan dengan fans artis).' },
+  { id: 'k166', cat: 'kata', jp: 'ベッド', romaji: 'Beddo', answer: 'Tempat tidur', explanation: 'Kasur gaya barat.' },
+  { id: 'k167', cat: 'kata', jp: 'ソファ', romaji: 'Sofa', answer: 'Sofa', explanation: 'Kursi empuk.' },
+  { id: 'k168', cat: 'kata', jp: 'カーペット', romaji: 'Kaapetto', answer: 'Karpet', explanation: 'Alas lantai.' },
+  { id: 'k169', cat: 'kata', jp: 'ランプ', romaji: 'Ranpu', answer: 'Lampu', explanation: 'Lampu meja/berdiri.' },
+  { id: 'k170', cat: 'kata', jp: 'ポスター', romaji: 'Posutaa', answer: 'Poster', explanation: 'Hiasan dinding.' },
+  { id: 'k171', cat: 'kata', jp: 'バスルーム', romaji: 'Basuruumu', answer: 'Kamar mandi', explanation: 'Kamar mandi barat.' },
+  { id: 'k172', cat: 'kata', jp: 'シャンプー', romaji: 'Shanpuu', answer: 'Sampo', explanation: 'Pencuci rambut.' },
+  { id: 'k173', cat: 'kata', jp: 'リンス', romaji: 'Rinsu', answer: 'Kondisioner', explanation: 'Pelembut rambut.' },
+  { id: 'k174', cat: 'kata', jp: 'ソープ', romaji: 'Soopu', answer: 'Sabun', explanation: 'Sabun cuci.' },
+  { id: 'k175', cat: 'kata', jp: 'ドライヤー', romaji: 'Doraiyaa', answer: 'Hair dryer', explanation: 'Pengering rambut.' },
+  { id: 'k176', cat: 'kata', jp: 'ブラシ', romaji: 'Burashi', answer: 'Sikat', explanation: 'Sikat gigi / rambut.' },
+  { id: 'k177', cat: 'kata', jp: 'メイク', romaji: 'Meiku', answer: 'Riasan', explanation: 'Make-up.' },
+  { id: 'k178', cat: 'kata', jp: 'リップ', romaji: 'Rippu', answer: 'Lipstik', explanation: 'Pelembab / pewarna bibir.' },
+  { id: 'k179', cat: 'kata', jp: 'リュック', romaji: 'Ryukku', answer: 'Ransel', explanation: 'Tas punggung.' },
+  { id: 'k180', cat: 'kata', jp: 'ケース', romaji: 'Keesu', answer: 'Kotak / Casing', explanation: 'Tempat menyimpan.' },
+  { id: 'k181', cat: 'kata', jp: 'カバー', romaji: 'Kabaa', answer: 'Sampul', explanation: 'Penutup luar.' },
+  { id: 'k182', cat: 'kata', jp: 'キー', romaji: 'Kii', answer: 'Kunci', explanation: 'Kunci (fisik atau digital).' },
+  { id: 'k183', cat: 'kata', jp: 'ドア', romaji: 'Doa', answer: 'Pintu', explanation: 'Pintu gaya barat.' },
+  { id: 'k184', cat: 'kata', jp: 'ボタン', romaji: 'Botan', answer: 'Tombol', explanation: 'Bisa tombol baju atau elektronik.' },
+  { id: 'k185', cat: 'kata', jp: 'スイッチ', romaji: 'Suitchi', answer: 'Sakelar', explanation: 'Sakelar listrik.' },
+  { id: 'k186', cat: 'kata', jp: 'ロック', romaji: 'Rokku', answer: 'Kunci (Lock)', explanation: 'Sistem penguncian.' },
+  { id: 'k187', cat: 'kata', jp: 'アラーム', romaji: 'Araamu', answer: 'Alarm', explanation: 'Pengingat waktu.' },
+  { id: 'k188', cat: 'kata', jp: 'カレンダー', romaji: 'Karendaa', answer: 'Kalender', explanation: 'Penanggalan.' },
+  { id: 'k189', cat: 'kata', jp: 'メモ', romaji: 'Memo', answer: 'Catatan', explanation: 'Catatan singkat.' },
+  { id: 'k190', cat: 'kata', jp: 'マーカー', romaji: 'Maakaa', answer: 'Spidol', explanation: 'Spidol penanda.' },
+  { id: 'k191', cat: 'kata', jp: 'テープ', romaji: 'Teepu', answer: 'Selotip', explanation: 'Pita perekat.' },
+  { id: 'k192', cat: 'kata', jp: 'ボックス', romaji: 'Bokkusu', answer: 'Kotak', explanation: 'Kotak / kardus.' },
+  { id: 'k193', cat: 'kata', jp: 'パック', romaji: 'Pakku', answer: 'Paket / Kemasan', explanation: 'Satu set / kemasan.' },
+  { id: 'k194', cat: 'kata', jp: 'ビニール', romaji: 'Biniiru', answer: 'Plastik', explanation: 'Kantong plastik.' },
+  { id: 'k195', cat: 'kata', jp: 'ゴム', romaji: 'Gomu', answer: 'Karet', explanation: 'Karet gelang/penghapus.' },
+  { id: 'k196', cat: 'kata', jp: 'プラスチック', romaji: 'Purasuchikku', answer: 'Plastik', explanation: 'Bahan plastik keras.' },
+  { id: 'k197', cat: 'kata', jp: 'ガラス', romaji: 'Garasu', answer: 'Kaca', explanation: 'Bahan kaca.' },
+  { id: 'k198', cat: 'kata', jp: 'メタル', romaji: 'Metaru', answer: 'Logam', explanation: 'Bahan besi/logam.' },
+  { id: 'k199', cat: 'kata', jp: 'ルール', romaji: 'Ruuru', answer: 'Aturan', explanation: 'Peraturan.' },
+  { id: 'k200', cat: 'kata', jp: 'レベル', romaji: 'Reberu', answer: 'Tingkat', explanation: 'Tingkatan/Level.' },
+  { id: 'k201', cat: 'kata', jp: 'トップ', romaji: 'Toppu', answer: 'Puncak / Atas', explanation: 'Bagian teratas.' },
+  { id: 'k202', cat: 'kata', jp: 'ボトム', romaji: 'Botomu', answer: 'Bawah', explanation: 'Bagian terbawah.' },
+  { id: 'k203', cat: 'kata', jp: 'スタート', romaji: 'Sutaato', answer: 'Mulai', explanation: 'Titik awal.' },
+  { id: 'k204', cat: 'kata', jp: 'ゴール', romaji: 'Gooru', answer: 'Tujuan', explanation: 'Garis finis.' },
+  { id: 'k205', cat: 'kata', jp: 'チャンス', romaji: 'Chansu', answer: 'Kesempatan', explanation: 'Peluang emas.' },
+  { id: 'k206', cat: 'kata', jp: 'ピンチ', romaji: 'Pinchi', answer: 'Krisis', explanation: 'Keadaan terjepit.' },
+  { id: 'k207', cat: 'kata', jp: 'チーム', romaji: 'Chiimu', answer: 'Tim', explanation: 'Kelompok kerja/main.' },
+  { id: 'k208', cat: 'kata', jp: 'メンバー', romaji: 'Menbaa', answer: 'Anggota', explanation: 'Orang dalam tim.' },
+  { id: 'k209', cat: 'kata', jp: 'リーダー', romaji: 'Riidaa', answer: 'Pemimpin', explanation: 'Ketua kelompok.' },
+  { id: 'k210', cat: 'kata', jp: 'センター', romaji: 'Sentaa', answer: 'Pusat', explanation: 'Titik tengah.' },
+  { id: 'k211', cat: 'kata', jp: 'グループ', romaji: 'Guruupu', answer: 'Kelompok', explanation: 'Grup/kumpulan.' },
+  { id: 'k212', cat: 'kata', jp: 'クラブ', romaji: 'Kurabu', answer: 'Klub', explanation: 'Klub kegiatan sekolah dll.' },
+  { id: 'k213', cat: 'kata', jp: 'ホーム', romaji: 'Hoomu', answer: 'Beranda / Peron', explanation: 'Bisa halaman web atau peron stasiun.' },
+  { id: 'k214', cat: 'kata', jp: 'サイト', romaji: 'Saito', answer: 'Situs', explanation: 'Website.' },
+  { id: 'k215', cat: 'kata', jp: 'リンク', romaji: 'Rinku', answer: 'Tautan', explanation: 'URL.' },
+  { id: 'k216', cat: 'kata', jp: 'ページ', romaji: 'Peeji', answer: 'Halaman', explanation: 'Halaman buku/web.' },
+  { id: 'k217', cat: 'kata', jp: 'タイトル', romaji: 'Taitoru', answer: 'Judul', explanation: 'Judul karya.' },
+  { id: 'k218', cat: 'kata', jp: 'リスト', romaji: 'Risuto', answer: 'Daftar', explanation: 'List barang/nama.' },
+  { id: 'k219', cat: 'kata', jp: 'チェック', romaji: 'Chekku', answer: 'Periksa', explanation: 'Memastikan sesuatu.' },
+  { id: 'k220', cat: 'kata', jp: 'クイズ', romaji: 'Kuizu', answer: 'Kuis', explanation: 'Pertanyaan tebakan.' },
+  { id: 'k221', cat: 'kata', jp: 'アンケート', romaji: 'Ankeeto', answer: 'Kuesioner', explanation: 'Lembar survei.' },
+  { id: 'k222', cat: 'kata', jp: 'サポート', romaji: 'Sapooto', answer: 'Dukungan', explanation: 'Bantuan.' },
+  { id: 'k223', cat: 'kata', jp: 'アドバイス', romaji: 'Adobaisu', answer: 'Nasihat', explanation: 'Saran.' },
+  { id: 'k224', cat: 'kata', jp: 'アイデア', romaji: 'Aidea', answer: 'Ide', explanation: 'Gagasan.' },
+  { id: 'k225', cat: 'kata', jp: 'トピック', romaji: 'Topikku', answer: 'Topik', explanation: 'Pokok bahasan.' },
+  { id: 'k226', cat: 'kata', jp: 'テーマ', romaji: 'Teema', answer: 'Tema', explanation: 'Gagasan utama.' },
+  { id: 'k227', cat: 'kata', jp: 'ヒント', romaji: 'Hinto', answer: 'Petunjuk', explanation: 'Klu jawaban.' },
+  { id: 'k228', cat: 'kata', jp: 'ダメージ', romaji: 'Dameeji', answer: 'Kerusakan', explanation: 'Luka/rusak.' },
+  { id: 'k229', cat: 'kata', jp: 'エラー', romaji: 'Eraa', answer: 'Eror', explanation: 'Kesalahan sistem.' },
+  { id: 'k230', cat: 'kata', jp: 'トラブル', romaji: 'Toraburu', answer: 'Masalah', explanation: 'Konflik/kendala.' },
+  { id: 'k231', cat: 'kata', jp: 'ストレス', romaji: 'Sutoresu', answer: 'Stres', explanation: 'Tekanan pikiran.' },
+  { id: 'k232', cat: 'kata', jp: 'リラックス', romaji: 'Rirakkusu', answer: 'Santai', explanation: 'Mengendurkan saraf.' },
+  { id: 'k233', cat: 'kata', jp: 'エネルギー', romaji: 'Enerugii', answer: 'Energi', explanation: 'Tenaga.' },
+  { id: 'k234', cat: 'kata', jp: 'パワー', romaji: 'Pawaa', answer: 'Kekuatan', explanation: 'Daya/tenaga besar.' },
+  { id: 'k235', cat: 'kata', jp: 'スピード', romaji: 'Supiido', answer: 'Kecepatan', explanation: 'Laju.' },
+  { id: 'k236', cat: 'kata', jp: 'ペース', romaji: 'Peesu', answer: 'Langkah', explanation: 'Kecepatan langkah (Pace).' },
+  { id: 'k237', cat: 'kata', jp: 'バランス', romaji: 'Baransu', answer: 'Keseimbangan', explanation: 'Proporsi.' },
+  { id: 'k238', cat: 'kata', jp: 'ショック', romaji: 'Shokku', answer: 'Syok', explanation: 'Kejutan negatif.' },
+  { id: 'k239', cat: 'kata', jp: 'サプライズ', romaji: 'Sapuraizu', answer: 'Kejutan', explanation: 'Kejutan positif.' },
+  { id: 'k240', cat: 'kata', jp: 'コントロール', romaji: 'Kontorooru', answer: 'Kendali', explanation: 'Mengatur sesuatu.' },
+  { id: 'k241', cat: 'kata', jp: 'プログラム', romaji: 'Puroguramu', answer: 'Program', explanation: 'Acara / software.' },
+  { id: 'k242', cat: 'kata', jp: 'ネットワーク', romaji: 'Nettowaaku', answer: 'Jaringan', explanation: 'Sistem terhubung.' },
+  { id: 'k243', cat: 'kata', jp: 'ルーター', romaji: 'Ruutaa', answer: 'Router', explanation: 'Pemancar wifi.' },
+  { id: 'k244', cat: 'kata', jp: 'サーバー', romaji: 'Saabaa', answer: 'Server', explanation: 'Pusat data.' },
+  { id: 'k245', cat: 'kata', jp: 'バッテリー', romaji: 'Batterii', answer: 'Baterai', explanation: 'Penyimpan daya.' },
+  { id: 'k246', cat: 'kata', jp: 'ケーブル', romaji: 'Keeburu', answer: 'Kabel', explanation: 'Tali listrik.' },
+  { id: 'k247', cat: 'kata', jp: 'プラグ', romaji: 'Puragu', answer: 'Steker', explanation: 'Colokan listrik.' },
+  { id: 'k248', cat: 'kata', jp: 'ソケット', romaji: 'Soketto', answer: 'Soket', explanation: 'Lubang colokan.' },
+  { id: 'k249', cat: 'kata', jp: 'エンジン', romaji: 'Enjin', answer: 'Mesin', explanation: 'Penggerak.' },
+  { id: 'k250', cat: 'kata', jp: 'マシン', romaji: 'Mashin', answer: 'Mesin', explanation: 'Mesin elektronik.' },
+
+  // --- KANJI (250 kata) ---
+  { id: 'j1', cat: 'kanji', jp: '日', romaji: 'Hi / Nichi / Jitsu', answer: 'Hari / Matahari', explanation: 'Kanji radikal yang melambangkan matahari.' },
+  { id: 'j2', cat: 'kanji', jp: '月', romaji: 'Tsuki / Getsu', answer: 'Bulan', explanation: 'Melambangkan bentuk bulan sabit.' },
+  { id: 'j3', cat: 'kanji', jp: '水', romaji: 'Mizu / Sui', answer: 'Air', explanation: 'Melambangkan aliran sungai.' },
+  { id: 'j4', cat: 'kanji', jp: '木', romaji: 'Ki / Moku', answer: 'Pohon / Kayu', explanation: 'Melambangkan batang dan dahan pohon.' },
+  { id: 'j5', cat: 'kanji', jp: '人', romaji: 'Hito / Jin', answer: 'Orang / Manusia', explanation: 'Melambangkan orang yang sedang berdiri.' },
+  { id: 'j6', cat: 'kanji', jp: '行きます', romaji: 'Ikimasu', answer: 'Pergi', explanation: 'Kanji 行 berarti bergerak maju.' },
+  { id: 'j7', cat: 'kanji', jp: '見ます', romaji: 'Mimasu', answer: 'Melihat', explanation: 'Kanji 見 menggabungkan radikal mata dan kaki.' },
+  { id: 'j8', cat: 'kanji', jp: '大きい', romaji: 'Ookii', answer: 'Besar', explanation: 'Kanji 大 menyerupai orang merentangkan tangan.' },
+  { id: 'j9', cat: 'kanji', jp: '小さい', romaji: 'Chiisai', answer: 'Kecil', explanation: 'Kebalikan dari 大 (besar).' },
+  { id: 'j10', cat: 'kanji', jp: '学校', romaji: 'Gakkou', answer: 'Sekolah', explanation: 'Tempat untuk belajar.' },
+  { id: 'j11', cat: 'kanji', jp: '先生', romaji: 'Sensei', answer: 'Guru', explanation: 'Orang yang lahir lebih dulu/berilmu.' },
+  { id: 'j12', cat: 'kanji', jp: '今', romaji: 'Ima', answer: 'Sekarang', explanation: 'Sering digunakan di awal kalimat.' },
+  { id: 'j13', cat: 'kanji', jp: '今日', romaji: 'Kyou', answer: 'Hari ini', explanation: 'Cara bacanya spesial (Kyou).' },
+  { id: 'j14', cat: 'kanji', jp: '食べます', romaji: 'Tabemasu', answer: 'Makan', explanation: 'Kanji 食 berkaitan dengan makanan.' },
+  { id: 'j15', cat: 'kanji', jp: '時間', romaji: 'Jikan', answer: 'Waktu', explanation: 'Sangat esensial menyatakan durasi.' },
+  { id: 'j16', cat: 'kanji', jp: '火', romaji: 'Hi / Ka', answer: 'Api', explanation: 'Melambangkan lidah api yang menyala.' },
+  { id: 'j17', cat: 'kanji', jp: '土', romaji: 'Tsuchi / Do', answer: 'Tanah / Bumi', explanation: 'Melambangkan bumi dengan lapisan tanah.' },
+  { id: 'j18', cat: 'kanji', jp: '金', romaji: 'Kin / Kane', answer: 'Emas / Uang', explanation: 'Juga merupakan kanji untuk hari Jumat (Kinyoubi).' },
+  { id: 'j19', cat: 'kanji', jp: '山', romaji: 'Yama / San', answer: 'Gunung', explanation: 'Melambangkan tiga puncak gunung.' },
+  { id: 'j20', cat: 'kanji', jp: '川', romaji: 'Kawa / Sen', answer: 'Sungai', explanation: 'Melambangkan aliran sungai.' },
+  { id: 'j21', cat: 'kanji', jp: '空', romaji: 'Sora / Kuu', answer: 'Langit / Kosong', explanation: 'Dua arti: langit (sora) atau kosong (kara).' },
+  { id: 'j22', cat: 'kanji', jp: '海', romaji: 'Umi / Kai', answer: 'Laut', explanation: 'Dikelilingi air di mana-mana.' },
+  { id: 'j23', cat: 'kanji', jp: '花', romaji: 'Hana / Ka', answer: 'Bunga', explanation: 'Berbeda dengan "Hana" (hidung) dalam cara penulisan.' },
+  { id: 'j24', cat: 'kanji', jp: '犬', romaji: 'Inu / Ken', answer: 'Anjing', explanation: 'Melambangkan hewan berkaki empat.' },
+  { id: 'j25', cat: 'kanji', jp: '猫', romaji: 'Neko / Byou', answer: 'Kucing', explanation: 'Kanji yang cukup kompleks untuk diingat.' },
+  { id: 'j26', cat: 'kanji', jp: '車', romaji: 'Kuruma / Sha', answer: 'Kendaraan / Mobil', explanation: 'Melambangkan roda dari atas.' },
+  { id: 'j27', cat: 'kanji', jp: '駅', romaji: 'Eki', answer: 'Stasiun', explanation: 'Kanji yang paling sering dilihat di Jepang.' },
+  { id: 'j28', cat: 'kanji', jp: '電車', romaji: 'Densha', answer: 'Kereta listrik', explanation: '電 = listrik, 車 = kendaraan.' },
+  { id: 'j29', cat: 'kanji', jp: '道', romaji: 'Michi / Dou', answer: 'Jalan', explanation: 'Juga berarti "cara" atau "jalan hidup".' },
+  { id: 'j30', cat: 'kanji', jp: '橋', romaji: 'Hashi / Kyou', answer: 'Jembatan', explanation: 'Kanji yang sering muncul di nama tempat.' },
+  { id: 'j31', cat: 'kanji', jp: '右', romaji: 'Migi / U', answer: 'Kanan', explanation: 'Pasangan dari 左 (kiri).' },
+  { id: 'j32', cat: 'kanji', jp: '左', romaji: 'Hidari / Sa', answer: 'Kiri', explanation: 'Pasangan dari 右 (kanan).' },
+  { id: 'j33', cat: 'kanji', jp: '上', romaji: 'Ue / Jou', answer: 'Atas', explanation: 'Arah atau posisi di atas.' },
+  { id: 'j34', cat: 'kanji', jp: '下', romaji: 'Shita / Ka', answer: 'Bawah', explanation: 'Antonim dari atas (上).' },
+  { id: 'j35', cat: 'kanji', jp: '中', romaji: 'Naka / Chuu', answer: 'Dalam / Tengah', explanation: 'Posisi di tengah atau dalam.' },
+  { id: 'j36', cat: 'kanji', jp: '外', romaji: 'Soto / Gai', answer: 'Luar', explanation: 'Antonim dari 中 (dalam).' },
+  { id: 'j37', cat: 'kanji', jp: '前', romaji: 'Mae / Zen', answer: 'Depan / Sebelumnya', explanation: 'Bisa berarti depan atau sebelum.' },
+  { id: 'j38', cat: 'kanji', jp: '後', romaji: 'Ushiro / Ato / Go', answer: 'Belakang / Setelah', explanation: 'Bisa berarti belakang atau sesudahnya.' },
+  { id: 'j39', cat: 'kanji', jp: '東', romaji: 'Higashi / Tou', answer: 'Timur', explanation: 'Arah timur.' },
+  { id: 'j40', cat: 'kanji', jp: '西', romaji: 'Nishi / Sei', answer: 'Barat', explanation: 'Arah barat.' },
+  { id: 'j41', cat: 'kanji', jp: '南', romaji: 'Minami / Nan', answer: 'Selatan', explanation: 'Arah selatan.' },
+  { id: 'j42', cat: 'kanji', jp: '北', romaji: 'Kita / Hoku', answer: 'Utara', explanation: 'Arah utara.' },
+  { id: 'j43', cat: 'kanji', jp: '一', romaji: 'Ichi', answer: 'Satu', explanation: 'Angka 1.' },
+  { id: 'j44', cat: 'kanji', jp: '二', romaji: 'Ni', answer: 'Dua', explanation: 'Angka 2.' },
+  { id: 'j45', cat: 'kanji', jp: '三', romaji: 'San', answer: 'Tiga', explanation: 'Angka 3.' },
+  { id: 'j46', cat: 'kanji', jp: '四', romaji: 'Yon / Shi', answer: 'Empat', explanation: 'Angka 4.' },
+  { id: 'j47', cat: 'kanji', jp: '五', romaji: 'Go', answer: 'Lima', explanation: 'Angka 5.' },
+  { id: 'j48', cat: 'kanji', jp: '六', romaji: 'Roku', answer: 'Enam', explanation: 'Angka 6.' },
+  { id: 'j49', cat: 'kanji', jp: '七', romaji: 'Nana / Shichi', answer: 'Tujuh', explanation: 'Angka 7.' },
+  { id: 'j50', cat: 'kanji', jp: '八', romaji: 'Hachi', answer: 'Delapan', explanation: 'Angka 8.' },
+  { id: 'j51', cat: 'kanji', jp: '九', romaji: 'Kyuu / Ku', answer: 'Sembilan', explanation: 'Angka 9.' },
+  { id: 'j52', cat: 'kanji', jp: '十', romaji: 'Juu', answer: 'Sepuluh', explanation: 'Angka 10.' },
+  { id: 'j53', cat: 'kanji', jp: '百', romaji: 'Hyaku', answer: 'Seratus', explanation: 'Angka 100.' },
+  { id: 'j54', cat: 'kanji', jp: '千', romaji: 'Sen', answer: 'Seribu', explanation: 'Angka 1000.' },
+  { id: 'j55', cat: 'kanji', jp: '万', romaji: 'Man', answer: 'Puluhan Ribu', explanation: 'Unit 10.000.' },
+  { id: 'j56', cat: 'kanji', jp: '円', romaji: 'En', answer: 'Yen / Lingkaran', explanation: 'Mata uang Jepang.' },
+  { id: 'j57', cat: 'kanji', jp: '年', romaji: 'Nen / Toshi', answer: 'Tahun', explanation: 'Menyatakan tahun.' },
+  { id: 'j58', cat: 'kanji', jp: '半', romaji: 'Han', answer: 'Setengah', explanation: 'Berarti separuh (waktu/benda).' },
+  { id: 'j59', cat: 'kanji', jp: '分', romaji: 'Fun / Bun', answer: 'Menit / Bagian', explanation: 'Untuk menit atau membagi.' },
+  { id: 'j60', cat: 'kanji', jp: '時', romaji: 'Ji / Toki', answer: 'Jam / Waktu', explanation: 'Menyatakan pukul atau waktu.' },
+  { id: 'j61', cat: 'kanji', jp: '週', romaji: 'Shuu', answer: 'Minggu', explanation: 'Pekan / Minggu.' },
+  { id: 'j62', cat: 'kanji', jp: '朝', romaji: 'Asa / Chou', answer: 'Pagi', explanation: 'Waktu pagi hari.' },
+  { id: 'j63', cat: 'kanji', jp: '昼', romaji: 'Hiru / Chuu', answer: 'Siang', explanation: 'Waktu siang hari.' },
+  { id: 'j64', cat: 'kanji', jp: '夜', romaji: 'Yoru / Ya', answer: 'Malam', explanation: 'Waktu malam hari.' },
+  { id: 'j65', cat: 'kanji', jp: '曜', romaji: 'You', answer: 'Hari (dalam sepekan)', explanation: 'Hanya digunakan untuk nama hari.' },
+  { id: 'j66', cat: 'kanji', jp: '春', romaji: 'Haru / Shun', answer: 'Musim Semi', explanation: 'Musim semi.' },
+  { id: 'j67', cat: 'kanji', jp: '夏', romaji: 'Natsu / Ka', answer: 'Musim Panas', explanation: 'Musim panas.' },
+  { id: 'j68', cat: 'kanji', jp: '秋', romaji: 'Aki / Shuu', answer: 'Musim Gugur', explanation: 'Musim gugur.' },
+  { id: 'j69', cat: 'kanji', jp: '冬', romaji: 'Fuyu / Tou', answer: 'Musim Dingin', explanation: 'Musim dingin.' },
+  { id: 'j70', cat: 'kanji', jp: '天', romaji: 'Ten / Ame', answer: 'Langit', explanation: 'Langit atau surga.' },
+  { id: 'j71', cat: 'kanji', jp: '雨', romaji: 'Ame / U', answer: 'Hujan', explanation: 'Air hujan.' },
+  { id: 'j72', cat: 'kanji', jp: '雪', romaji: 'Yuki / Setsu', answer: 'Salju', explanation: 'Salju.' },
+  { id: 'j73', cat: 'kanji', jp: '風', romaji: 'Kaze / Fuu', answer: 'Angin', explanation: 'Bisa berarti angin atau masuk angin.' },
+  { id: 'j74', cat: 'kanji', jp: '父', romaji: 'Chichi / Fu', answer: 'Ayah', explanation: 'Ayah (sendiri).' },
+  { id: 'j75', cat: 'kanji', jp: '母', romaji: 'Haha / Bo', answer: 'Ibu', explanation: 'Ibu (sendiri).' },
+  { id: 'j76', cat: 'kanji', jp: '子', romaji: 'Ko / Shi', answer: 'Anak', explanation: 'Anak (anak-anak).' },
+  { id: 'j77', cat: 'kanji', jp: '男', romaji: 'Otoko / Dan', answer: 'Pria', explanation: 'Laki-laki.' },
+  { id: 'j78', cat: 'kanji', jp: '女', romaji: 'Onna / Jo', answer: 'Wanita', explanation: 'Perempuan.' },
+  { id: 'j79', cat: 'kanji', jp: '友', romaji: 'Tomo / Yuu', answer: 'Teman', explanation: 'Kawan / sahabat.' },
+  { id: 'j80', cat: 'kanji', jp: '族', romaji: 'Zoku', answer: 'Suku / Keluarga', explanation: 'Keluarga (Kazoku).' },
+  { id: 'j81', cat: 'kanji', jp: '兄', romaji: 'Ani / Kyou', answer: 'Kakak laki-laki', explanation: 'Kakak (sendiri).' },
+  { id: 'j82', cat: 'kanji', jp: '弟', romaji: 'Otouto / Tei', answer: 'Adik laki-laki', explanation: 'Adik laki-laki.' },
+  { id: 'j83', cat: 'kanji', jp: '姉', romaji: 'Ane / Shi', answer: 'Kakak perempuan', explanation: 'Kakak perempuan.' },
+  { id: 'j84', cat: 'kanji', jp: '妹', romaji: 'Imouto / Mai', answer: 'Adik perempuan', explanation: 'Adik perempuan.' },
+  { id: 'j85', cat: 'kanji', jp: '牛', romaji: 'Ushi / Gyuu', answer: 'Sapi', explanation: 'Sapi.' },
+  { id: 'j86', cat: 'kanji', jp: '馬', romaji: 'Uma / Ba', answer: 'Kuda', explanation: 'Kuda.' },
+  { id: 'j87', cat: 'kanji', jp: '魚', romaji: 'Sakana / Gyo', answer: 'Ikan', explanation: 'Ikan.' },
+  { id: 'j88', cat: 'kanji', jp: '鳥', romaji: 'Tori / Chou', answer: 'Burung', explanation: 'Burung.' },
+  { id: 'j89', cat: 'kanji', jp: '肉', romaji: 'Niku', answer: 'Daging', explanation: 'Daging.' },
+  { id: 'j90', cat: 'kanji', jp: '茶', romaji: 'Cha / Sa', answer: 'Teh', explanation: 'Teh (hijau).' },
+  { id: 'j91', cat: 'kanji', jp: '飯', romaji: 'Meshi / Han', answer: 'Nasi / Makan', explanation: 'Nasi atau hidangan.' },
+  { id: 'j92', cat: 'kanji', jp: '理', romaji: 'Ri', answer: 'Logika / Alasan', explanation: 'Digunakan dalam kata Ryouri (masakan).' },
+  { id: 'j93', cat: 'kanji', jp: '料', romaji: 'Ryou', answer: 'Bahan / Biaya', explanation: 'Bahan (Ryouri).' },
+  { id: 'j94', cat: 'kanji', jp: '物', romaji: 'Mono / Butsu', answer: 'Barang', explanation: 'Sesuatu (benda).' },
+  { id: 'j95', cat: 'kanji', jp: '買', romaji: 'Ka / Bai', answer: 'Beli', explanation: 'Membeli sesuatu.' },
+  { id: 'j96', cat: 'kanji', jp: '売', romaji: 'U / Bai', answer: 'Jual', explanation: 'Menjual sesuatu.' },
+  { id: 'j97', cat: 'kanji', jp: '言', romaji: 'I / Gen', answer: 'Kata / Ucap', explanation: 'Mengucapkan.' },
+  { id: 'j98', cat: 'kanji', jp: '話', romaji: 'Hanashi / Wa', answer: 'Bicara', explanation: 'Berbicara/cerita.' },
+  { id: 'j99', cat: 'kanji', jp: '読', romaji: 'Yo / Doku', answer: 'Baca', explanation: 'Membaca buku dll.' },
+  { id: 'j100', cat: 'kanji', jp: '書', romaji: 'Ka / Sho', answer: 'Tulis', explanation: 'Menulis.' },
+  { id: 'j101', cat: 'kanji', jp: '聞', romaji: 'Ki / Bun', answer: 'Dengar', explanation: 'Mendengar / bertanya.' },
+  { id: 'j102', cat: 'kanji', jp: '新', romaji: 'Atara / Shin', answer: 'Baru', explanation: 'Baru.' },
+  { id: 'j103', cat: 'kanji', jp: '古', romaji: 'Furu / Ko', answer: 'Lama / Kuno', explanation: 'Lama (benda).' },
+  { id: 'j104', cat: 'kanji', jp: '長', romaji: 'Naga / Chou', answer: 'Panjang / Ketua', explanation: 'Panjang / Pemimpin.' },
+  { id: 'j105', cat: 'kanji', jp: '短', romaji: 'Mijika / Tan', answer: 'Pendek', explanation: 'Pendek (ukuran).' },
+  { id: 'j106', cat: 'kanji', jp: '高', romaji: 'Taka / Kou', answer: 'Tinggi / Mahal', explanation: 'Tinggi atau mahal.' },
+  { id: 'j107', cat: 'kanji', jp: '安', romaji: 'Yasu / An', answer: 'Murah / Aman', explanation: 'Murah atau aman.' },
+  { id: 'j108', cat: 'kanji', jp: '多', romaji: 'Oo / Ta', answer: 'Banyak', explanation: 'Berjumlah banyak.' },
+  { id: 'j109', cat: 'kanji', jp: '少', romaji: 'Suku / Shou', answer: 'Sedikit', explanation: 'Berjumlah sedikit.' },
+  { id: 'j110', cat: 'kanji', jp: '白', romaji: 'Shiro / Haku', answer: 'Putih', explanation: 'Warna putih.' },
+  { id: 'j111', cat: 'kanji', jp: '黒', romaji: 'Kuro / Koku', answer: 'Hitam', explanation: 'Warna hitam.' },
+  { id: 'j112', cat: 'kanji', jp: '赤', romaji: 'Aka / Seki', answer: 'Merah', explanation: 'Warna merah.' },
+  { id: 'j113', cat: 'kanji', jp: '青', romaji: 'Ao / Sei', answer: 'Biru', explanation: 'Warna biru.' },
+  { id: 'j114', cat: 'kanji', jp: '色', romaji: 'Iro / Shoku', answer: 'Warna', explanation: 'Warna-warni.' },
+  { id: 'j115', cat: 'kanji', jp: '明', romaji: 'Aka / Mei', answer: 'Terang', explanation: 'Terang / jelas.' },
+  { id: 'j116', cat: 'kanji', jp: '暗', romaji: 'Kura / An', answer: 'Gelap', explanation: 'Kondisi gelap.' },
+  { id: 'j117', cat: 'kanji', jp: '広', romaji: 'Hiro / Kou', answer: 'Luas', explanation: 'Lebar/luas.' },
+  { id: 'j118', cat: 'kanji', jp: '早', romaji: 'Haya / Sou', answer: 'Awal', explanation: 'Pagi/awal waktu.' },
+  { id: 'j119', cat: 'kanji', jp: '速', romaji: 'Haya / Soku', answer: 'Cepat', explanation: 'Kecepatan.' },
+  { id: 'j120', cat: 'kanji', jp: '遅', romaji: 'Oso / Chi', answer: 'Lambat', explanation: 'Lambat/terlambat.' },
+  { id: 'j121', cat: 'kanji', jp: '強', romaji: 'Tsuyo / Kyou', answer: 'Kuat', explanation: 'Kuat fisik/mental.' },
+  { id: 'j122', cat: 'kanji', jp: '弱', romaji: 'Yowa / Jaku', answer: 'Lemah', explanation: 'Kelemahan.' },
+  { id: 'j123', cat: 'kanji', jp: '重', romaji: 'Omo / Juu', answer: 'Berat', explanation: 'Bobot berat.' },
+  { id: 'j124', cat: 'kanji', jp: '軽', romaji: 'Karu / Kei', answer: 'Ringan', explanation: 'Bobot ringan.' },
+  { id: 'j125', cat: 'kanji', jp: '太', romaji: 'Futo / Tai', answer: 'Gemuk / Tebal', explanation: 'Tebal/gemuk.' },
+  { id: 'j126', cat: 'kanji', jp: '細', romaji: 'Hoso / Sai', answer: 'Tipis / Kurus', explanation: 'Ramping/halus.' },
+  { id: 'j127', cat: 'kanji', jp: '悪', romaji: 'Waru / Aku', answer: 'Buruk / Jahat', explanation: 'Keburukan.' },
+  { id: 'j128', cat: 'kanji', jp: '良', romaji: 'Yo / Ryou', answer: 'Baik', explanation: 'Kualitas baik.' },
+  { id: 'j129', cat: 'kanji', jp: '静', romaji: 'Shizu / Sei', answer: 'Tenang', explanation: 'Sepi / tenang.' },
+  { id: 'j130', cat: 'kanji', jp: '楽', romaji: 'Tano / Raku', answer: 'Menyenangkan', explanation: 'Menyenangkan/Musik.' },
+  { id: 'j131', cat: 'kanji', jp: '悲', romaji: 'Kana / Hi', answer: 'Sedih', explanation: 'Kesedihan.' },
+  { id: 'j132', cat: 'kanji', jp: '怒', romaji: 'Oko / Do', answer: 'Marah', explanation: 'Kemarahan.' },
+  { id: 'j133', cat: 'kanji', jp: '笑', romaji: 'Wara / Shou', answer: 'Tertawa', explanation: 'Senyum/tawa.' },
+  { id: 'j134', cat: 'kanji', jp: '泣', romaji: 'Na / Kyuu', answer: 'Menangis', explanation: 'Tetesan air mata.' },
+  { id: 'j135', cat: 'kanji', jp: '痛', romaji: 'Ita / Tsuu', answer: 'Sakit', explanation: 'Rasa sakit.' },
+  { id: 'j136', cat: 'kanji', jp: '病', romaji: 'Yama / Byou', answer: 'Penyakit', explanation: 'Sakit/penyakit.' },
+  { id: 'j137', cat: 'kanji', jp: '院', romaji: 'In', answer: 'Institusi', explanation: 'Lembaga (Rumah Sakit).' },
+  { id: 'j138', cat: 'kanji', jp: '薬', romaji: 'Kusuri / Yaku', answer: 'Obat', explanation: 'Obat medis.' },
+  { id: 'j139', cat: 'kanji', jp: '医', romaji: 'I', answer: 'Medis', explanation: 'Dokter / medis.' },
+  { id: 'j140', cat: 'kanji', jp: '体', romaji: 'Karada / Tai', answer: 'Tubuh', explanation: 'Badan / fisik.' },
+  { id: 'j141', cat: 'kanji', jp: '頭', romaji: 'Atama / Tou', answer: 'Kepala', explanation: 'Kepala manusia.' },
+  { id: 'j142', cat: 'kanji', jp: '顔', romaji: 'Kao / Gan', answer: 'Wajah', explanation: 'Muka / paras.' },
+  { id: 'j143', cat: 'kanji', jp: '目', romaji: 'Me / Moku', answer: 'Mata', explanation: 'Indera penglihatan.' },
+  { id: 'j144', cat: 'kanji', jp: '耳', romaji: 'Mimi / Ji', answer: 'Telinga', explanation: 'Indera pendengaran.' },
+  { id: 'j145', cat: 'kanji', jp: '口', romaji: 'Kuchi / Kou', answer: 'Mulut', explanation: 'Mulut / pintu masuk.' },
+  { id: 'j146', cat: 'kanji', jp: '手', romaji: 'Te / Shu', answer: 'Tangan', explanation: 'Tangan.' },
+  { id: 'j147', cat: 'kanji', jp: '足', romaji: 'Ashi / Soku', answer: 'Kaki', explanation: 'Kaki / langkah.' },
+  { id: 'j148', cat: 'kanji', jp: '心', romaji: 'Kokoro / Shin', answer: 'Hati / Pikiran', explanation: 'Hati atau perasaan.' },
+  { id: 'j149', cat: 'kanji', jp: '思', romaji: 'Omo / Shi', answer: 'Pikir / Ingat', explanation: 'Pemikiran / perasaan.' },
+  { id: 'j150', cat: 'kanji', jp: '知', romaji: 'Shi / Chi', answer: 'Tahu / Kenal', explanation: 'Pengetahuan.' },
+  { id: 'j151', cat: 'kanji', jp: '覚', romaji: 'Obo / Kaku', answer: 'Ingat / Sadar', explanation: 'Mengingat.' },
+  { id: 'j152', cat: 'kanji', jp: '忘', romaji: 'Wasu / Bou', answer: 'Lupa', explanation: 'Melupakan.' },
+  { id: 'j153', cat: 'kanji', jp: '考', romaji: 'Kanga / Kou', answer: 'Pikir (Logika)', explanation: 'Berpikir/mempertimbangkan.' },
+  { id: 'j154', cat: 'kanji', jp: '決', romaji: 'Kime / Ketsu', answer: 'Putus / Tentu', explanation: 'Memutuskan.' },
+  { id: 'j155', cat: 'kanji', jp: '動', romaji: 'Ugo / Dou', answer: 'Gerak', explanation: 'Bergerak.' },
+  { id: 'j156', cat: 'kanji', jp: '働', romaji: 'Hatara / Dou', answer: 'Kerja', explanation: 'Bekerja.' },
+  { id: 'j157', cat: 'kanji', jp: '走', romaji: 'Hashi / Sou', answer: 'Lari', explanation: 'Berlari.' },
+  { id: 'j158', cat: 'kanji', jp: '歩', romaji: 'Aru / Ho', answer: 'Jalan (Kaki)', explanation: 'Berjalan kaki.' },
+  { id: 'j159', cat: 'kanji', jp: '泳', romaji: 'Oyo / Ei', answer: 'Renang', explanation: 'Berenang.' },
+  { id: 'j160', cat: 'kanji', jp: '飛', romaji: 'To / Hi', answer: 'Terbang', explanation: 'Terbang di udara.' },
+  { id: 'j161', cat: 'kanji', jp: '乗', romaji: 'No / Jou', answer: 'Naik (Kendaraan)', explanation: 'Naik kereta/mobil.' },
+  { id: 'j162', cat: 'kanji', jp: '降', romaji: 'O / Kou', answer: 'Turun', explanation: 'Turun kendaraan/hujan.' },
+  { id: 'j163', cat: 'kanji', jp: '待', romaji: 'Ma / Tai', answer: 'Tunggu', explanation: 'Menunggu.' },
+  { id: 'j164', cat: 'kanji', jp: '立', romaji: 'Ta / Ritsu', answer: 'Berdiri', explanation: 'Bangkit berdiri.' },
+  { id: 'j165', cat: 'kanji', jp: '座', romaji: 'Suwa / Za', answer: 'Duduk', explanation: 'Duduk di kursi.' },
+  { id: 'j166', cat: 'kanji', jp: '寝', romaji: 'Ne / Shin', answer: 'Tidur', explanation: 'Tidur rebahan.' },
+  { id: 'j167', cat: 'kanji', jp: '起', romaji: 'O / Ki', answer: 'Bangun', explanation: 'Bangkit / bangun tidur.' },
+  { id: 'j168', cat: 'kanji', jp: '休', romaji: 'Yasu / Kyuu', answer: 'Istirahat', explanation: 'Libur / rehat.' },
+  { id: 'j169', cat: 'kanji', jp: '終', romaji: 'Owa / Shuu', answer: 'Akhir', explanation: 'Berakhir.' },
+  { id: 'j170', cat: 'kanji', jp: '始', romaji: 'Haji / Shi', answer: 'Mulai', explanation: 'Memulai sesuatu.' },
+  { id: 'j171', cat: 'kanji', jp: '会', romaji: 'A / Kai', answer: 'Bertemu', explanation: 'Pertemuan.' },
+  { id: 'j172', cat: 'kanji', jp: '社', romaji: 'Yashiro / Sha', answer: 'Perusahaan / Kuil', explanation: 'Grup / korporasi.' },
+  { id: 'j173', cat: 'kanji', jp: '店', romaji: 'Mise / Ten', answer: 'Toko', explanation: 'Kedai / toko.' },
+  { id: 'j174', cat: 'kanji', jp: '銀', romaji: 'Gin', answer: 'Perak', explanation: 'Ginkou = Bank.' },
+  { id: 'j175', cat: 'kanji', jp: '行', romaji: 'I / Kou', answer: 'Pergi / Baris', explanation: 'Pergi atau bank (Ginkou).' },
+  { id: 'j176', cat: 'kanji', jp: '局', romaji: 'Kyoku', answer: 'Biro / Stasiun', explanation: 'Kantor / biro pos.' },
+  { id: 'j177', cat: 'kanji', jp: '郵', romaji: 'Yuu', answer: 'Pos', explanation: 'Surat menyurat.' },
+  { id: 'j178', cat: 'kanji', jp: '便', romaji: 'Ben / Bin', answer: 'Praktis / Surat', explanation: 'Praktis (Benri) atau pos.' },
+  { id: 'j179', cat: 'kanji', jp: '紙', romaji: 'Kami / Shi', answer: 'Kertas', explanation: 'Kertas.' },
+  { id: 'j180', cat: 'kanji', jp: '糸', romaji: 'Ito / Shi', answer: 'Benang', explanation: 'Benang / tali tipis.' },
+  { id: 'j181', cat: 'kanji', jp: '服', romaji: 'Fuku', answer: 'Pakaian', explanation: 'Baju gaya barat.' },
+  { id: 'j182', cat: 'kanji', jp: '着', romaji: 'Ki / Chaku', answer: 'Pakai / Tiba', explanation: 'Memakai baju / sampai.' },
+  { id: 'j183', cat: 'kanji', jp: '脱', romaji: 'Nugi / Datsu', answer: 'Lepas', explanation: 'Melepas pakaian.' },
+  { id: 'j184', cat: 'kanji', jp: '洗', romaji: 'Ara / Sen', answer: 'Cuci', explanation: 'Mencuci baju/tangan.' },
+  { id: 'j185', cat: 'kanji', jp: '作', romaji: 'Tsuku / Saku', answer: 'Buat', explanation: 'Membuat / memproduksi.' },
+  { id: 'j186', cat: 'kanji', jp: '使', romaji: 'Tsuka / Shi', answer: 'Guna', explanation: 'Menggunakan.' },
+  { id: 'j187', cat: 'kanji', jp: '借', romaji: 'Kari / Shaku', answer: 'Pinjam', explanation: 'Meminjam dari orang.' },
+  { id: 'j188', cat: 'kanji', jp: '貸', romaji: 'Kashi / Tai', answer: 'Pinjamkan', explanation: 'Memberi pinjaman.' },
+  { id: 'j189', cat: 'kanji', jp: '返', romaji: 'Kae / Hen', answer: 'Kembalikan', explanation: 'Mengembalikan barang.' },
+  { id: 'j190', cat: 'kanji', jp: '送', romaji: 'Oku / Sou', answer: 'Kirim', explanation: 'Mengirim barang/orang.' },
+  { id: 'j191', cat: 'kanji', jp: '教', romaji: 'Oshi / Kyou', answer: 'Ajar', explanation: 'Mengajar / Agama.' },
+  { id: 'j192', cat: 'kanji', jp: '習', romaji: 'Nara / Shuu', answer: 'Belajar (Praktek)', explanation: 'Belajar keahlian.' },
+  { id: 'j193', cat: 'kanji', jp: '勉', romaji: 'Tsuto / Ben', answer: 'Usaha', explanation: 'Belajar (Benkyou).' },
+  { id: 'j194', cat: 'kanji', jp: '答', romaji: 'Kota / Tou', answer: 'Jawab', explanation: 'Jawaban.' },
+  { id: 'j195', cat: 'kanji', jp: '問', romaji: 'Toi / Mon', answer: 'Tanya / Masalah', explanation: 'Pertanyaan.' },
+  { id: 'j196', cat: 'kanji', jp: '題', romaji: 'Dai', answer: 'Topik / Judul', explanation: 'Topik soal.' },
+  { id: 'j197', cat: 'kanji', jp: '試', romaji: 'Kokoro / Shi', answer: 'Coba', explanation: 'Mencoba / Ujian.' },
+  { id: 'j198', cat: 'kanji', jp: '験', romaji: 'Ken', answer: 'Uji', explanation: 'Pengujian (Shiken).' },
+  { id: 'j199', cat: 'kanji', jp: '音', romaji: 'Oto / On', answer: 'Suara / Bunyi', explanation: 'Suara benda mati.' },
+  { id: 'j200', cat: 'kanji', jp: '歌', romaji: 'Uta / Ka', answer: 'Lagu', explanation: 'Nyanyian.' },
+  { id: 'j201', cat: 'kanji', jp: '画', romaji: 'Ga / Kaku', answer: 'Gambar / Goresan', explanation: 'Lukisan / Film (Eiga).' },
+  { id: 'j202', cat: 'kanji', jp: '映', romaji: 'Utsu / Ei', answer: 'Pantul / Proyeksi', explanation: 'Film (Eiga).' },
+  { id: 'j203', cat: 'kanji', jp: '写', romaji: 'Utsu / Sha', answer: 'Salin', explanation: 'Foto (Shashin).' },
+  { id: 'j204', cat: 'kanji', jp: '真', romaji: 'Mako / Shin', answer: 'Nyata / Benar', explanation: 'Kenyataan.' },
+  { id: 'j205', cat: 'kanji', jp: '旅', romaji: 'Tabi / Ryo', answer: 'Perjalanan', explanation: 'Pariwisata.' },
+  { id: 'j206', cat: 'kanji', jp: '転', romaji: 'Koro / Ten', answer: 'Berguling', explanation: 'Berputar (Jitensha).' },
+  { id: 'j207', cat: 'kanji', jp: '運', romaji: 'Hako / Un', answer: 'Angkut / Nasib', explanation: 'Gerak / Olahraga.' },
+  { id: 'j208', cat: 'kanji', jp: '質', romaji: 'Shitsu / Tachi', answer: 'Kualitas', explanation: 'Mutu / Sifat.' },
+  { id: 'j209', cat: 'kanji', jp: '門', romaji: 'Kado / Mon', answer: 'Gerbang', explanation: 'Pintu gerbang besar.' },
+  { id: 'j210', cat: 'kanji', jp: '開', romaji: 'A / Kai', answer: 'Buka', explanation: 'Membuka.' },
+  { id: 'j211', cat: 'kanji', jp: '閉', romaji: 'Shi / Hei', answer: 'Tutup', explanation: 'Menutup.' },
+  { id: 'j212', cat: 'kanji', jp: '家', romaji: 'Ie / Ka', answer: 'Rumah / Keluarga', explanation: 'Tempat tinggal.' },
+  { id: 'j213', cat: 'kanji', jp: '室', romaji: 'Muro / Shitsu', answer: 'Kamar / Ruang', explanation: 'Ruangan.' },
+  { id: 'j214', cat: 'kanji', jp: '堂', romaji: 'Dou', answer: 'Aula', explanation: 'Balai / Ruang besar.' },
+  { id: 'j215', cat: 'kanji', jp: '建', romaji: 'Ta / Ken', answer: 'Bangun', explanation: 'Mendirikan bangunan.' },
+  { id: 'j216', cat: 'kanji', jp: '代', romaji: 'Ka / Dai', answer: 'Ganti / Era', explanation: 'Pengganti / Biaya.' },
+  { id: 'j217', cat: 'kanji', jp: '以', romaji: 'I', answer: 'Dibanding / Sejak', explanation: 'Titik acuan arah/waktu.' },
+  { id: 'j218', cat: 'kanji', jp: '町', romaji: 'Machi / Chou', answer: 'Kota', explanation: 'Kota kecil/menengah.' },
+  { id: 'j219', cat: 'kanji', jp: '村', romaji: 'Mura / Son', answer: 'Desa', explanation: 'Pedesaan.' },
+  { id: 'j220', cat: 'kanji', jp: '京', romaji: 'Kyou / Kei', answer: 'Ibukota', explanation: 'Tokyo / Kyoto.' },
+  { id: 'j221', cat: 'kanji', jp: '都', romaji: 'Miyako / To', answer: 'Metropolis', explanation: 'Ibukota besar.' },
+  { id: 'j222', cat: 'kanji', jp: '府', romaji: 'Fu', answer: 'Prefektur (Urban)', explanation: 'Pusat wilayah (Osaka/Kyoto).' },
+  { id: 'j223', cat: 'kanji', jp: '県', romaji: 'Ken', answer: 'Prefektur', explanation: 'Provinsi di Jepang.' },
+  { id: 'j224', cat: 'kanji', jp: '区', romaji: 'Ku', answer: 'Distrik / Bangsal', explanation: 'Bagian dari kota besar.' },
+  { id: 'j225', cat: 'kanji', jp: '市', romaji: 'Ichi / Shi', answer: 'Kota (Mandiri)', explanation: 'Kota besar administratif.' },
+  { id: 'j226', cat: 'kanji', jp: '野', romaji: 'No / Ya', answer: 'Padang / Liar', explanation: 'Lapangan luas.' },
+  { id: 'j227', cat: 'kanji', jp: '原', romaji: 'Hara / Gen', answer: 'Asal / Dataran', explanation: 'Dataran luas.' },
+  { id: 'j228', cat: 'kanji', jp: '谷', romaji: 'Tani / Koku', answer: 'Lembah', explanation: 'Area rendah antara gunung.' },
+  { id: 'j229', cat: 'kanji', jp: '池', romaji: 'Ike / Chi', answer: 'Kolam', explanation: 'Genangan air alami/buatan.' },
+  { id: 'j230', cat: 'kanji', jp: '林', romaji: 'Hayashi / Rin', answer: 'Hutan', explanation: 'Hutan kecil.' },
+  { id: 'j231', cat: 'kanji', jp: '森', romaji: 'Mori / Shin', answer: 'Hutan Rimba', explanation: 'Hutan lebat.' },
+  { id: 'j232', cat: 'kanji', jp: '岩', romaji: 'Iwa / Gan', answer: 'Batu Karang', explanation: 'Batu besar.' },
+  { id: 'j233', cat: 'kanji', jp: '石', romaji: 'Ishi / Seki', answer: 'Batu', explanation: 'Batu kecil/kerikil.' },
+  { id: 'j234', cat: 'kanji', jp: '星', romaji: 'Hoshi / Sei', answer: 'Bintang', explanation: 'Benda langit.' },
+  { id: 'j235', cat: 'kanji', jp: '光', romaji: 'Hikari / Kou', answer: 'Cahaya', explanation: 'Sinar terang.' },
+  { id: 'j236', cat: 'kanji', jp: '雲', romaji: 'Kumo / Un', answer: 'Awan', explanation: 'Gumpalan uap di langit.' },
+  { id: 'j237', cat: 'kanji', jp: '晴', romaji: 'Hare / Sei', answer: 'Cerah', explanation: 'Cuaca cerah/tidak hujan.' },
+  { id: 'j238', cat: 'kanji', jp: '鳴', romaji: 'Na / Mei', answer: 'Berbunyi (Hewan)', explanation: 'Suara hewan.' },
+  { id: 'j239', cat: 'kanji', jp: '声', romaji: 'Koe / Sei', answer: 'Suara (Makhluk)', explanation: 'Suara manusia.' },
+  { id: 'j240', cat: 'kanji', jp: '海', romaji: 'Umi / Kai', answer: 'Laut', explanation: 'Lautan luas.' },
+  { id: 'j241', cat: 'kanji', jp: '洋', romaji: 'You', answer: 'Samudra / Barat', explanation: 'Gaya barat/samudra.' },
+  { id: 'j242', cat: 'kanji', jp: '島', romaji: 'Shima / Tou', answer: 'Pulau', explanation: 'Daratan di tengah laut.' },
+  { id: 'j243', cat: 'kanji', jp: '州', romaji: 'Shuu', answer: 'Negara Bagian', explanation: 'Benua/provinsi.' },
+  { id: 'j244', cat: 'kanji', jp: '国', romaji: 'Kuni / Koku', answer: 'Negara', explanation: 'Tanah air.' },
+  { id: 'j245', cat: 'kanji', jp: '語', romaji: 'Kata / Go', answer: 'Bahasa', explanation: 'Kata/bahasa nasional.' },
+  { id: 'j246', cat: 'kanji', jp: '英', romaji: 'Ei', answer: 'Inggris / Hebat', explanation: 'Sering untuk bahasa Inggris.' },
+  { id: 'j247', cat: 'kanji', jp: '化', romaji: 'Ba / Ka', answer: 'Berubah / Kimia', explanation: 'Perubahan wujud (Bunka = budaya).' },
+  { id: 'j248', cat: 'kanji', jp: '工', romaji: 'Kou / Ku', answer: 'Pabrik / Teknik', explanation: 'Pekerjaan teknik/industri.' },
+  { id: 'j249', cat: 'kanji', jp: '業', romaji: 'Waza / Gyou', answer: 'Industri / Bisnis', explanation: 'Pekerjaan komersial.' },
+  { id: 'j250', cat: 'kanji', jp: '字', romaji: 'Ji', answer: 'Karakter / Huruf', explanation: 'Huruf/tulisan (Kanji).' }
+];
+
+// ==========================================
+// DATA TABEL HURUF LENGKAP (KANA)
+// ==========================================
+// 1. Dasar
+const hiraganaChart = [
+  {j:'あ', r:'a'}, {j:'い', r:'i'}, {j:'う', r:'u'}, {j:'え', r:'e'}, {j:'お', r:'o'},
+  {j:'か', r:'ka'}, {j:'き', r:'ki'}, {j:'く', r:'ku'}, {j:'け', r:'ke'}, {j:'こ', r:'ko'},
+  {j:'さ', r:'sa'}, {j:'し', r:'shi'}, {j:'す', r:'su'}, {j:'せ', r:'se'}, {j:'そ', r:'so'},
+  {j:'た', r:'ta'}, {j:'ち', r:'chi'}, {j:'つ', r:'tsu'}, {j:'て', r:'te'}, {j:'と', r:'to'},
+  {j:'な', r:'na'}, {j:'に', r:'ni'}, {j:'ぬ', r:'nu'}, {j:'ね', r:'ne'}, {j:'の', r:'no'},
+  {j:'は', r:'ha'}, {j:'ひ', r:'hi'}, {j:'ふ', r:'fu'}, {j:'へ', r:'he'}, {j:'ほ', r:'ho'},
+  {j:'ま', r:'ma'}, {j:'み', r:'mi'}, {j:'む', r:'mu'}, {j:'め', r:'me'}, {j:'も', r:'mo'},
+  {j:'や', r:'ya'}, null, {j:'ゆ', r:'yu'}, null, {j:'よ', r:'yo'},
+  {j:'ら', r:'ra'}, {j:'り', r:'ri'}, {j:'る', r:'ru'}, {j:'れ', r:'re'}, {j:'ろ', r:'ro'},
+  {j:'わ', r:'wa'}, null, null, null, {j:'を', r:'wo'},
+  {j:'ん', r:'n'}, null, null, null, null
+];
+
+const katakanaChart = [
+  {j:'ア', r:'a'}, {j:'イ', r:'i'}, {j:'ウ', r:'u'}, {j:'エ', r:'e'}, {j:'オ', r:'o'},
+  {j:'カ', r:'ka'}, {j:'キ', r:'ki'}, {j:'ク', r:'ku'}, {j:'ケ', r:'ke'}, {j:'コ', r:'ko'},
+  {j:'サ', r:'sa'}, {j:'シ', r:'shi'}, {j:'ス', r:'su'}, {j:'セ', r:'se'}, {j:'ソ', r:'so'},
+  {j:'タ', r:'ta'}, {j:'チ', r:'chi'}, {j:'ツ', r:'tsu'}, {j:'テ', r:'te'}, {j:'ト', r:'to'},
+  {j:'ナ', r:'na'}, {j:'ニ', r:'ni'}, {j:'ヌ', r:'nu'}, {j:'ネ', r:'ne'}, {j:'ノ', r:'no'},
+  {j:'ハ', r:'ha'}, {j:'ヒ', r:'hi'}, {j:'フ', r:'fu'}, {j:'ヘ', r:'he'}, {j:'ホ', r:'ho'},
+  {j:'マ', r:'ma'}, {j:'ミ', r:'mi'}, {j:'ム', r:'mu'}, {j:'メ', r:'me'}, {j:'モ', r:'mo'},
+  {j:'ヤ', r:'ya'}, null, {j:'ユ', r:'yu'}, null, {j:'ヨ', r:'yo'},
+  {j:'ラ', r:'ra'}, {j:'リ', r:'ri'}, {j:'ル', r:'ru'}, {j:'レ', r:'re'}, {j:'ロ', r:'ro'},
+  {j:'ワ', r:'wa'}, null, null, null, {j:'ヲ', r:'wo'},
+  {j:'ン', r:'n'}, null, null, null, null
+];
+
+// 2. Varian (Dakuten & Handakuten)
+const hiraganaVariantChart = [
+  {j:'が', r:'ga'}, {j:'ぎ', r:'gi'}, {j:'ぐ', r:'gu'}, {j:'げ', r:'ge'}, {j:'ご', r:'go'},
+  {j:'ざ', r:'za'}, {j:'じ', r:'ji'}, {j:'ず', r:'zu'}, {j:'ぜ', r:'ze'}, {j:'ぞ', r:'zo'},
+  {j:'だ', r:'da'}, {j:'ぢ', r:'ji/di'}, {j:'づ', r:'zu/du'}, {j:'で', r:'de'}, {j:'ど', r:'do'},
+  {j:'ば', r:'ba'}, {j:'び', r:'bi'}, {j:'ぶ', r:'bu'}, {j:'べ', r:'be'}, {j:'ぼ', r:'bo'},
+  {j:'ぱ', r:'pa'}, {j:'ぴ', r:'pi'}, {j:'ぷ', r:'pu'}, {j:'ぺ', r:'pe'}, {j:'ぽ', r:'po'}
+];
+
+const katakanaVariantChart = [
+  {j:'ガ', r:'ga'}, {j:'ギ', r:'gi'}, {j:'グ', r:'gu'}, {j:'ゲ', r:'ge'}, {j:'ゴ', r:'go'},
+  {j:'ザ', r:'za'}, {j:'ジ', r:'ji'}, {j:'ズ', r:'zu'}, {j:'ゼ', r:'ze'}, {j:'ゾ', r:'zo'},
+  {j:'ダ', r:'da'}, {j:'ヂ', r:'ji/di'}, {j:'ヅ', r:'zu/du'}, {j:'デ', r:'de'}, {j:'ド', r:'do'},
+  {j:'バ', r:'ba'}, {j:'ビ', r:'bi'}, {j:'ブ', r:'bu'}, {j:'ベ', r:'be'}, {j:'ボ', r:'bo'},
+  {j:'パ', r:'pa'}, {j:'ピ', r:'pi'}, {j:'プ', r:'pu'}, {j:'ペ', r:'pe'}, {j:'ポ', r:'po'}
+];
+
+// 3. Kombinasi (Yoon)
+const hiraganaComboChart = [
+  {j:'きゃ', r:'kya'}, null, {j:'きゅ', r:'kyu'}, null, {j:'きょ', r:'kyo'},
+  {j:'しゃ', r:'sha'}, null, {j:'しゅ', r:'shu'}, null, {j:'しょ', r:'sho'},
+  {j:'ちゃ', r:'cha'}, null, {j:'ちゅ', r:'chu'}, null, {j:'ちょ', r:'cho'},
+  {j:'にゃ', r:'nya'}, null, {j:'にゅ', r:'nyu'}, null, {j:'にょ', r:'nyo'},
+  {j:'ひゃ', r:'hya'}, null, {j:'ひゅ', r:'hyu'}, null, {j:'ひょ', r:'hyo'},
+  {j:'みゃ', r:'mya'}, null, {j:'みゅ', r:'myu'}, null, {j:'みょ', r:'myo'},
+  {j:'りゃ', r:'rya'}, null, {j:'りゅ', r:'ryu'}, null, {j:'りょ', r:'ryo'},
+  {j:'ぎゃ', r:'gya'}, null, {j:'ぎゅ', r:'gyu'}, null, {j:'ぎょ', r:'gyo'},
+  {j:'じゃ', r:'ja'}, null, {j:'じゅ', r:'ju'}, null, {j:'じょ', r:'jo'},
+  {j:'びゃ', r:'bya'}, null, {j:'びゅ', r:'byu'}, null, {j:'びょ', r:'byo'},
+  {j:'ぴゃ', r:'pya'}, null, {j:'ぴゅ', r:'pyu'}, null, {j:'ぴょ', r:'pyo'}
+];
+
+const katakanaComboChart = [
+  {j:'キャ', r:'kya'}, null, {j:'キュ', r:'kyu'}, null, {j:'キョ', r:'kyo'},
+  {j:'シャ', r:'sha'}, null, {j:'シュ', r:'shu'}, null, {j:'ショ', r:'sho'},
+  {j:'チャ', r:'cha'}, null, {j:'チュ', r:'chu'}, null, {j:'チョ', r:'cho'},
+  {j:'ニャ', r:'nya'}, null, {j:'ニュ', r:'nyu'}, null, {j:'ニョ', r:'nyo'},
+  {j:'ヒャ', r:'hya'}, null, {j:'ヒュ', r:'hyu'}, null, {j:'ヒョ', r:'hyo'},
+  {j:'ミャ', r:'mya'}, null, {j:'ミュ', r:'myu'}, null, {j:'ミョ', r:'myo'},
+  {j:'リャ', r:'rya'}, null, {j:'リュ', r:'ryu'}, null, {j:'リョ', r:'ryo'},
+  {j:'ギャ', r:'gya'}, null, {j:'ギュ', r:'gyu'}, null, {j:'ギョ', r:'gyo'},
+  {j:'ジャ', r:'ja'}, null, {j:'ジュ', r:'ju'}, null, {j:'ジョ', r:'jo'},
+  {j:'ビャ', r:'bya'}, null, {j:'ビュ', r:'byu'}, null, {j:'ビョ', r:'byo'},
+  {j:'ピャ', r:'pya'}, null, {j:'ピュ', r:'pyu'}, null, {j:'ピョ', r:'pyo'}
+];
 
 const semuaArti = databaseKosakata.map(item => item.answer);
 const semuaJp = databaseKosakata.map(item => item.jp);
@@ -494,69 +1528,124 @@ function getDistractors(correctAnswer, isReverse) {
   return filtered.slice(0, 3);
 }
 
-const WORDS_PER_LEVEL = 50;
+// ==========================================
+// STATE & INIT
+// ==========================================
+// KEMBALI KE 50 KATA PER LEVEL
+const WORDS_PER_LEVEL = 50; 
 const LEVEL_NAMES = ['', 'Pemula', 'Menengah', 'Lanjutan', 'Mahir', 'Master'];
 
 let levelProgress = {};
 let charStars = {};
-let currentQueue = [], currentQIndex = 0, sessionStats = { correct: 0, wrong: 0 }, isAnswered = false;
-let currentSessionMeta = null, quizMode = 'normal';
-let activeChartTab = 'hiraganaTab', activeHiraSubTab = 'basic', activeKataSubTab = 'basic';
-let charQuizFullDataset = [], charQuizQueue = [], charQuizMode = 'mcq', charQuizStats = { correct: 0, wrong: 0 }, charIsAnswered = false;
+
+let currentQueue = [];
+let currentQIndex = 0;
+let sessionStats = { correct: 0, wrong: 0 };
+let isAnswered = false;
+let currentSessionMeta = null;
+let lastSessionCategory = null;
+let lastSessionWordIds = [];
+let quizMode = 'normal'; // 'normal' = JP→ID, 'reverse' = ID→JP
+
+// State Latihan Bintang (Chart)
+let activeChartTab = 'hiraganaTab';
+let activeHiraSubTab = 'basic';
+let activeKataSubTab = 'basic';
+
+let charQuizFullDataset = [];
+let charQuizQueue = [];
+let charQuizMode = 'mcq';
+let charQuizStats = { correct: 0, wrong: 0 };
+let charIsAnswered = false;
 const CHAR_BATCH_SIZE = 5;
 
-// Dipanggil setelah data dari cloud masuk
-window.loadCloudData = function(data) {
-    if(data.progress) levelProgress = data.progress;
-    if(data.stars) charStars = data.stars;
-    updateDashboard();
-    renderChartScreens();
-};
+function initApp() {
+  const saved = localStorage.getItem('jp_level_progress');
+  if (saved) levelProgress = JSON.parse(saved);
 
-function saveLevelProgress() {
-  if(window.firebaseSaveData) window.firebaseSaveData('progress', levelProgress);
+  const savedStars = localStorage.getItem('jp_srs_char_stars');
+  if (savedStars) charStars = JSON.parse(savedStars);
+
+  renderChartScreens();
+
+  document.getElementById('charTypingInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') checkCharAnswerTyping();
+  });
+
+  checkLogin(); // Cek login saat pertama kali dimuat
 }
 
+function saveLevelProgress() {
+  localStorage.setItem('jp_level_progress', JSON.stringify(levelProgress));
+}
+
+// ==========================================
+// LEVEL SYSTEM
+// ==========================================
 function getLevelWords(cat, level) {
   const all = databaseKosakata.filter(w => w.cat === cat);
   const start = (level - 1) * WORDS_PER_LEVEL;
   return all.slice(start, start + WORDS_PER_LEVEL);
 }
-function getTotalLevels(cat) { return Math.ceil(databaseKosakata.filter(w => w.cat === cat).length / WORDS_PER_LEVEL); }
-function isLevelUnlocked(cat, level) { return level === 1 || levelProgress[`${cat}-${level - 1}`]?.completed === true; }
+
+function getTotalLevels(cat) {
+  return Math.ceil(databaseKosakata.filter(w => w.cat === cat).length / WORDS_PER_LEVEL);
+}
+
+function isLevelUnlocked(cat, level) {
+  if (level === 1) return true;
+  return levelProgress[`${cat}-${level - 1}`]?.completed === true;
+}
 
 function toggleSection(cat) {
-  document.querySelector(`#sec-${cat} .cat-section-header`).classList.toggle('open');
-  document.getElementById(`levels-${cat}`).classList.toggle('open');
+  const header = document.querySelector(`#sec-${cat} .cat-section-header`);
+  const levels = document.getElementById(`levels-${cat}`);
+  header.classList.toggle('open');
+  levels.classList.toggle('open');
 }
 
 function updateDashboard() {
   ['hira', 'kata', 'kanji'].forEach(cat => {
-    const totalLevels = getTotalLevels(cat);
-    const completedLevels = Array.from({length: totalLevels}, (_, i) => i + 1).filter(lv => levelProgress[`${cat}-${lv}`]?.completed).length;
-    document.getElementById(`meta-${cat}`).textContent = `${totalLevels} Tingkatan • ${completedLevels}/${totalLevels} Selesai`;
+    const totalLevels = getTotalLevels(cat) || 1; // Fallback jika data kosong
+    const completedLevels = Array.from({length: totalLevels}, (_, i) => i + 1)
+      .filter(lv => levelProgress[`${cat}-${lv}`]?.completed).length;
+    document.getElementById(`meta-${cat}`).textContent =
+      `${totalLevels} Tingkatan • ${completedLevels}/${totalLevels} Selesai`;
     renderLevelCards(cat);
   });
 }
 
 function renderLevelCards(cat) {
   const container = document.getElementById(`levels-${cat}`);
+  const totalLevels = getTotalLevels(cat);
   container.innerHTML = '';
-  for (let lv = 1; lv <= getTotalLevels(cat); lv++) {
+
+  for (let lv = 1; lv <= totalLevels; lv++) {
     const key = `${cat}-${lv}`;
     const lp = levelProgress[key] || { completed: false, correctCount: 0, attempts: 0, bestScore: 0 };
     const unlocked = isLevelUnlocked(cat, lv);
+    const words = getLevelWords(cat, lv);
     const displayPct = lp.attempts > 0 ? Math.min(lp.bestScore || 0, 100) : 0;
-    
-    let cardClass = 'level-card' + (!unlocked ? ' locked' : '') + (lp.completed ? ' completed' : '');
+    const diffLabel = LEVEL_NAMES[lv] || `Tingkat ${lv}`;
+    const metaText = lp.attempts > 0
+      ? `Skor terbaik: ${lp.bestScore ?? 0}% • ${lp.attempts}x dimainkan`
+      : `${words.length} kata • Belum dimainkan`;
+
+    let cardClass = 'level-card';
+    if (!unlocked) cardClass += ' locked';
+    else if (lp.completed) cardClass += ' completed';
+
     const card = document.createElement('div');
     card.className = cardClass;
     card.innerHTML = `
-      <div class="level-badge"><span class="lv-num">${lv}</span><span class="lv-text">LVL</span></div>
+      <div class="level-badge">
+        <span class="lv-num">${lv}</span>
+        <span class="lv-text">LVL</span>
+      </div>
       <div class="level-info">
-        <div class="level-name">Tingkat ${lv} — ${LEVEL_NAMES[lv]}${lp.completed ? ' ⭐' : ''}</div>
+        <div class="level-name">Tingkat ${lv} — ${diffLabel}${lp.completed ? ' ⭐' : ''}</div>
         <div class="level-bar"><div class="level-bar-fill" style="width:${displayPct}%"></div></div>
-        <div class="level-meta">${lp.attempts > 0 ? `Skor: ${lp.bestScore}% • ${lp.attempts}x main` : `Belum dimainkan`}</div>
+        <div class="level-meta">${metaText}</div>
       </div>
       <div class="level-action"></div>
     `;
@@ -568,49 +1657,91 @@ function renderLevelCards(cat) {
 function startLevelSession(cat, level) {
   const words = getLevelWords(cat, level);
   if (words.length === 0) return;
+
   currentSessionMeta = { cat, level };
-  document.getElementById('modeSelectTitle').textContent = `Tingkat ${level} — ${LEVEL_NAMES[level]}`;
+  lastSessionCategory = cat;
+
+  const levelName = LEVEL_NAMES[level] || `Tingkat ${level}`;
+  document.getElementById('modeSelectTitle').textContent = `Tingkat ${level} — ${levelName}`;
   switchScreen('modeSelectScreen');
 }
 
 function confirmMode(mode) {
   quizMode = mode;
-  currentQueue = [...getLevelWords(currentSessionMeta.cat, currentSessionMeta.level)].sort(() => Math.random() - 0.5).slice(0, 10);
-  currentQIndex = 0; sessionStats = { correct: 0, wrong: 0 };
-  const key = `${currentSessionMeta.cat}-${currentSessionMeta.level}`;
+  const { cat, level } = currentSessionMeta;
+  const words = getLevelWords(cat, level);
+
+  currentQueue = [...words].sort(() => Math.random() - 0.5);
+  currentQIndex = 0;
+  sessionStats = { correct: 0, wrong: 0 };
+  lastSessionWordIds = currentQueue.map(w => w.id);
+
+  const key = `${cat}-${level}`;
   if (!levelProgress[key]) levelProgress[key] = { completed: false, correctCount: 0, attempts: 0, bestScore: 0 };
-  levelProgress[key].attempts++;
+  levelProgress[key].attempts = (levelProgress[key].attempts || 0) + 1;
   saveLevelProgress();
+
   switchScreen('quizScreen');
   renderQuestion();
+}
+
+function toggleRomaji() {
+  const romajiEl = document.getElementById('qRomaji');
+  const btn = document.getElementById('romajiToggleBtn');
+  if (romajiEl.style.display === 'none') {
+    romajiEl.style.display = 'block';
+    btn.textContent = '🙈 Sembunyikan Romaji';
+    btn.style.borderColor = 'var(--red)';
+    btn.style.color = 'var(--red)';
+  } else {
+    romajiEl.style.display = 'none';
+    btn.textContent = '👁 Tampilkan Romaji';
+    btn.style.borderColor = 'var(--ink-muted)';
+    btn.style.color = 'var(--ink-muted)';
+  }
 }
 
 function renderQuestion() {
   isAnswered = false;
   const q = currentQueue[currentQIndex];
   const isReverse = quizMode === 'reverse';
+
   document.getElementById('quizCounter').textContent = `${currentQIndex + 1} / ${currentQueue.length}`;
-  
+
   if (isReverse) {
-    document.getElementById('qLabel').textContent = 'Pilih aksara Jepang:';
+    document.getElementById('qLabel').textContent = 'Pilih aksara Jepang yang tepat untuk:';
+    document.getElementById('qJapanese').style.fontFamily = 'inherit';
+    document.getElementById('qJapanese').style.fontSize = '26px';
     document.getElementById('qJapanese').textContent = q.answer;
     document.getElementById('romajiArea').style.display = 'none';
   } else {
-    document.getElementById('qLabel').textContent = 'Pilih arti yang tepat:';
+    document.getElementById('qLabel').textContent = 'Pilih arti yang tepat untuk:';
+    document.getElementById('qJapanese').style.fontFamily = "'Noto Serif JP', serif";
+    document.getElementById('qJapanese').style.fontSize = '38px';
     document.getElementById('qJapanese').textContent = q.jp;
     document.getElementById('romajiArea').style.display = 'block';
     document.getElementById('qRomaji').textContent = q.romaji;
     document.getElementById('qRomaji').style.display = 'none';
+    const romajiBtn = document.getElementById('romajiToggleBtn');
+    romajiBtn.textContent = '👁 Tampilkan Romaji';
+    romajiBtn.style.borderColor = 'var(--ink-muted)';
+    romajiBtn.style.color = 'var(--ink-muted)';
   }
 
   const correctOpt = isReverse ? q.jp : q.answer;
-  let opts = [correctOpt, ...getDistractors(correctOpt, isReverse)].sort(() => Math.random() - 0.5);
-  
+  let opts = [correctOpt, ...getDistractors(correctOpt, isReverse)];
+  opts.sort(() => Math.random() - 0.5);
+
   const grid = document.getElementById('optionsGrid');
   grid.innerHTML = '';
   opts.forEach(opt => {
     const btn = document.createElement('button');
     btn.className = 'option-btn';
+    if (isReverse) {
+      btn.style.fontFamily = "'Noto Serif JP', serif";
+      btn.style.fontSize = '22px';
+      btn.style.letterSpacing = '2px';
+    }
     btn.textContent = opt;
     btn.onclick = () => handleAnswer(btn, opt, q, isReverse);
     grid.appendChild(btn);
@@ -621,346 +1752,578 @@ function renderQuestion() {
 }
 
 function handleAnswer(btn, selected, q, isReverse) {
-  if (isAnswered) return; isAnswered = true;
+  if (isAnswered) return;
+  isAnswered = true;
+
   const correctOpt = isReverse ? q.jp : q.answer;
   const isCorrect = (selected === correctOpt);
 
   document.querySelectorAll('#quizScreen .option-btn').forEach(b => {
     b.disabled = true;
-    if (b.textContent === correctOpt) b.classList.add('correct');
-    else if (b === btn && !isCorrect) b.classList.add('wrong', 'shake');
+    if (b.textContent === correctOpt) {
+      b.classList.add('correct');
+    } else if (b === btn && !isCorrect) {
+      b.classList.add('wrong', 'shake');
+    }
   });
 
-  if (isCorrect) sessionStats.correct++; else sessionStats.wrong++;
+  const fb = document.getElementById('feedbackBox');
+  const fbHeader = document.getElementById('fbHeader');
+  const fbExp = document.getElementById('fbExplanation');
+
+  if (isCorrect) {
+    sessionStats.correct++;
+    fb.className = 'feedback-box correct-fb show';
+    fbHeader.innerHTML = '✓ Tepat Sekali!';
+    fbExp.innerHTML = `<strong>${q.jp}</strong> = ${q.answer}<br><small style="color:var(--ink-muted)">${q.romaji}</small><br><br><strong>Info:</strong> ${q.explanation}`;
+  } else {
+    sessionStats.wrong++;
+    fb.className = 'feedback-box wrong-fb show';
+    fbHeader.innerHTML = '✗ Kurang Tepat';
+    fbExp.innerHTML = `<strong>Jawaban benar:</strong> ${correctOpt}<br><small style="color:var(--ink-muted)">${q.jp} = ${q.answer} (${q.romaji})</small><br><br><strong>Info:</strong> ${q.explanation}`;
+  }
+
   document.getElementById('nextBtn').className = 'next-btn show';
 }
 
 function nextQuestion() {
   currentQIndex++;
   if (currentQIndex >= currentQueue.length) {
-    const score = Math.round((sessionStats.correct / currentQueue.length) * 100);
-    const key = `${currentSessionMeta.cat}-${currentSessionMeta.level}`;
-    if (score > (levelProgress[key].bestScore || 0)) levelProgress[key].bestScore = score;
-    if (score >= 70) levelProgress[key].completed = true;
-    saveLevelProgress();
-    showResult(sessionStats, score >= 70 ? `Skor: ${score}%. Level selesai!` : `Skor: ${score}%. Coba lagi!`, () => showHome(), true);
-  } else { renderQuestion(); }
+    const total = sessionStats.correct + sessionStats.wrong;
+    const score = total > 0 ? Math.round((sessionStats.correct / total) * 100) : 0;
+
+    if (currentSessionMeta) {
+      const { cat, level } = currentSessionMeta;
+      const key = `${cat}-${level}`;
+      if (!levelProgress[key]) levelProgress[key] = { completed: false, correctCount: 0, attempts: 0, bestScore: 0 };
+      const lp = levelProgress[key];
+      if (score > (lp.bestScore || 0)) lp.bestScore = score;
+      if (score >= 70) lp.completed = true; 
+      saveLevelProgress();
+    }
+
+    const msg = score >= 70
+      ? `Tingkat selesai! Skor kamu ${score}%. Tingkat berikutnya terbuka!`
+      : `Skor kamu ${score}%. Perlu minimal 70% untuk membuka tingkat berikutnya. Coba lagi!`;
+
+    showResult(sessionStats, msg, () => showHome(), true);
+  } else {
+    renderQuestion();
+  }
 }
 
-function toggleRomaji() {
-  const r = document.getElementById('qRomaji');
-  r.style.display = r.style.display === 'none' ? 'block' : 'none';
-}
-
-function showResult(stats, message, callbackFn, showRepeat) {
-  switchScreen('resultScreen');
-  document.getElementById('resultMsg').textContent = message;
-  document.getElementById('resCorrect').textContent = stats.correct;
-  document.getElementById('resWrong').textContent = stats.wrong;
-  document.getElementById('resultBtnPrimary').onclick = callbackFn;
-  document.getElementById('resultBtnRepeat').style.display = showRepeat ? 'block' : 'none';
-  updateDashboard();
-}
-
-function repeatLastSession() { confirmMode(quizMode); }
-function showHome() { switchScreen('homeScreen'); updateDashboard(); }
-function showChartScreen() { renderChartScreens(); switchScreen('chartScreen'); }
-function switchScreen(screenId) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(screenId).classList.add('active');
-}
-
-// Chart/Star Logic
+// ==========================================
+// RENDER TABEL HURUF (Menampilkan Bintang)
+// ==========================================
 function renderChartScreens() {
   renderKanaGrid(hiraganaChart, 'hiraBasicGrid');
+  renderKanaGrid(hiraganaVariantChart, 'hiraVariantGrid');
+  renderKanaGrid(hiraganaComboChart, 'hiraComboGrid');
+  
   renderKanaGrid(katakanaChart, 'kataBasicGrid');
+  renderKanaGrid(katakanaVariantChart, 'kataVariantGrid');
+  renderKanaGrid(katakanaComboChart, 'kataComboGrid');
+  
   renderKanjiList();
 }
 
 function renderKanaGrid(data, containerId) {
   const container = document.getElementById(containerId);
-  if(!container) return; container.innerHTML = '';
+  if(!container) return;
+  container.innerHTML = '';
+  
   data.forEach(item => {
     const div = document.createElement('div');
-    if (item === null) { div.className = 'char-cell empty'; } 
-    else {
+    if (item === null) {
+      div.className = 'char-cell empty';
+    } else {
       const stars = charStars[item.j] || 0;
-      div.className = `char-cell ${stars >= 10 ? 'mastered' : ''}`;
-      div.innerHTML = `<div class="char-jp">${item.j}</div><div class="char-ro">${item.r}</div><div class="char-stars-badge">★ ${stars}/10</div>`;
+      const masteredClass = stars >= 10 ? 'mastered' : '';
+      
+      div.className = `char-cell ${masteredClass}`;
+      div.innerHTML = `
+        <div class="char-jp">${item.j}</div>
+        <div class="char-ro">${item.r}</div>
+        <div class="char-stars-badge">★ ${stars}/10</div>
+      `;
     }
     container.appendChild(div);
   });
 }
 
 function renderKanjiList() {
-  const container = document.getElementById('kanjiList'); container.innerHTML = '';
-  databaseKosakata.filter(item => item.cat === 'kanji').slice(0, 10).forEach(kanji => {
+  const container = document.getElementById('kanjiList');
+  container.innerHTML = '';
+  const kanjiData = databaseKosakata.filter(item => item.cat === 'kanji');
+  
+  kanjiData.forEach(kanji => {
     const stars = charStars[kanji.jp] || 0;
+    const masteredClass = stars >= 10 ? 'mastered' : '';
+    
     const div = document.createElement('div');
-    div.className = `kanji-item ${stars >= 10 ? 'mastered' : ''}`;
-    div.innerHTML = `<div class="kanji-symbol">${kanji.jp.charAt(0)}</div>
-      <div class="kanji-details"><div class="kanji-meaning">${kanji.jp} — ${kanji.answer}</div><div class="kanji-reading">${kanji.romaji}</div></div>
-      <div class="kanji-stars-badge">★ ${stars}/10</div>`;
+    div.className = `kanji-item ${masteredClass}`;
+    div.innerHTML = `
+      <div class="kanji-symbol">${kanji.jp.charAt(0)}</div>
+      <div class="kanji-details">
+        <div class="kanji-meaning">${kanji.jp} — ${kanji.answer}</div>
+        <div class="kanji-reading">${kanji.romaji}</div>
+      </div>
+      <div class="kanji-stars-badge">★ ${stars}/10</div>
+    `;
     container.appendChild(div);
   });
 }
 
-function switchChartTab(tabId, btn) {
-  document.querySelectorAll('.chart-tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.char-view').forEach(v => v.classList.remove('active'));
-  btn.classList.add('active'); document.getElementById(tabId).classList.add('active');
+function switchChartTab(tabId, btnElement) {
+  document.querySelectorAll('.chart-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.char-view').forEach(view => view.classList.remove('active'));
+  
+  btnElement.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
   activeChartTab = tabId;
 }
-function switchSubTab(cat, type, btn) { /* Dummy for snippet */ }
 
+function switchSubTab(cat, type, btnEl) {
+  const parent = btnEl.parentElement;
+  parent.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  
+  document.getElementById(cat + 'BasicGrid').style.display = 'none';
+  document.getElementById(cat + 'VariantGrid').style.display = 'none';
+  document.getElementById(cat + 'ComboGrid').style.display = 'none';
+  
+  if (type === 'basic') document.getElementById(cat + 'BasicGrid').style.display = 'grid';
+  else if (type === 'variant') document.getElementById(cat + 'VariantGrid').style.display = 'grid';
+  else if (type === 'combo') document.getElementById(cat + 'ComboGrid').style.display = 'grid';
+  
+  if (cat === 'hira') activeHiraSubTab = type;
+  if (cat === 'kata') activeKataSubTab = type;
+}
+
+// ==========================================
+// LATIHAN BINTANG HURUF (Looping Acak)
+// ==========================================
 function startCharQuiz(mode) {
   charQuizMode = mode;
-  charQuizFullDataset = activeChartTab === 'hiraganaTab' ? hiraganaChart : activeChartTab === 'katakanaTab' ? katakanaChart : [];
-  charQuizFullDataset = charQuizFullDataset.filter(x => x!==null);
-  let needPractice = charQuizFullDataset.filter(x => (charStars[x.j] || 0) < 10).sort(() => Math.random() - 0.5);
-  if(needPractice.length === 0) return alert("Semua bintang penuh!");
+  
+  if (activeChartTab === 'hiraganaTab') {
+    if (activeHiraSubTab === 'basic') charQuizFullDataset = hiraganaChart.filter(x => x !== null);
+    else if (activeHiraSubTab === 'variant') charQuizFullDataset = hiraganaVariantChart.filter(x => x !== null);
+    else if (activeHiraSubTab === 'combo') charQuizFullDataset = hiraganaComboChart.filter(x => x !== null);
+  } else if (activeChartTab === 'katakanaTab') {
+    if (activeKataSubTab === 'basic') charQuizFullDataset = katakanaChart.filter(x => x !== null);
+    else if (activeKataSubTab === 'variant') charQuizFullDataset = katakanaVariantChart.filter(x => x !== null);
+    else if (activeKataSubTab === 'combo') charQuizFullDataset = katakanaComboChart.filter(x => x !== null);
+  } else if (activeChartTab === 'kanjiTab') {
+    charQuizFullDataset = databaseKosakata.filter(x => x.cat === 'kanji').map(k => ({ 
+      j: k.jp, 
+      r: k.romaji.toLowerCase() 
+    }));
+  }
+
+  let needPractice = charQuizFullDataset.filter(x => (charStars[x.j] || 0) < 10);
+  
+  if (needPractice.length === 0) {
+    alert("Hebat Sekali! Anda sudah mengumpulkan 10 Bintang untuk semua huruf di kategori ini.");
+    return;
+  }
+
+  needPractice.sort(() => Math.random() - 0.5);
   charQuizQueue = needPractice.slice(0, CHAR_BATCH_SIZE);
+  
   charQuizStats = { correct: 0, wrong: 0 };
-  switchScreen('charQuizScreen'); renderCharQuestion();
+  switchScreen('charQuizScreen');
+  renderCharQuestion();
 }
 
 function renderCharQuestion() {
-  charIsAnswered = false; const q = charQuizQueue[0];
+  charIsAnswered = false;
+  const q = charQuizQueue[0]; 
+  const currentStars = charStars[q.j] || 0;
+  
+  const starString = '★'.repeat(currentStars) + '☆'.repeat(10 - currentStars);
+  document.getElementById('charQuizStarDisplay').textContent = `${starString} (${currentStars}/10)`;
+  
+  let totalUnmastered = charQuizFullDataset.filter(x => (charStars[x.j] || 0) < 10).length;
+  document.getElementById('charQuizCounter').textContent = `Belum Dikuasai: ${totalUnmastered} Huruf`;
   document.getElementById('charQDisplay').textContent = q.j;
+
+  const mcqArea = document.getElementById('charMcqArea');
+  const typingArea = document.getElementById('charTypingArea');
+  
   if (charQuizMode === 'mcq') {
-    document.getElementById('charMcqArea').style.display = 'flex'; document.getElementById('charTypingArea').style.display = 'none';
-    let opts = [q.r, 'a', 'i', 'u'].sort(() => Math.random() - 0.5); 
-    document.getElementById('charMcqArea').innerHTML = '';
+    mcqArea.style.display = 'flex';
+    typingArea.style.display = 'none';
+    
+    let distractors = charQuizFullDataset.filter(x => x.r !== q.r);
+    distractors.sort(() => Math.random() - 0.5);
+    
+    let opts = [q.r, distractors[0].r, distractors[1].r, distractors[2].r];
+    opts.sort(() => Math.random() - 0.5);
+
+    mcqArea.innerHTML = '';
     opts.forEach(opt => {
-      const btn = document.createElement('button'); btn.className = 'option-btn'; btn.textContent = opt;
-      btn.onclick = () => { if(!charIsAnswered) { charIsAnswered=true; handleCharFeedback(opt===q.r, q.r); } };
-      document.getElementById('charMcqArea').appendChild(btn);
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = () => checkCharAnswerMCQ(btn, opt, q.r);
+      mcqArea.appendChild(btn);
     });
+
   } else {
-    document.getElementById('charMcqArea').style.display = 'none'; document.getElementById('charTypingArea').style.display = 'flex';
-    document.getElementById('charTypingInput').value = ''; document.getElementById('charTypingInput').disabled = false;
+    mcqArea.style.display = 'none';
+    typingArea.style.display = 'flex';
+    const input = document.getElementById('charTypingInput');
+    input.value = '';
+    input.disabled = false;
+    setTimeout(() => input.focus(), 100);
   }
-  document.getElementById('charFeedbackBox').className = 'feedback-box'; document.getElementById('charNextBtn').className = 'next-btn';
+
+  document.getElementById('charFeedbackBox').className = 'feedback-box';
+  document.getElementById('charNextBtn').className = 'next-btn';
+}
+
+function checkCharAnswerMCQ(btn, selectedStr, correctStr) {
+  if (charIsAnswered) return;
+  charIsAnswered = true;
+  
+  const isCorrect = (selectedStr === correctStr);
+  
+  document.querySelectorAll('#charMcqArea .option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correctStr) {
+      b.classList.add('correct');
+    } else if (b === btn && !isCorrect) {
+      b.classList.add('wrong', 'shake');
+    }
+  });
+
+  handleCharFeedback(isCorrect, correctStr);
 }
 
 function checkCharAnswerTyping() {
-  if (charIsAnswered) return; charIsAnswered = true;
-  const inputEl = document.getElementById('charTypingInput'); inputEl.disabled = true;
-  handleCharFeedback(inputEl.value.trim().toLowerCase() === charQuizQueue[0].r, charQuizQueue[0].r);
+  if (charIsAnswered) return;
+  const inputEl = document.getElementById('charTypingInput');
+  const userAns = inputEl.value.trim().toLowerCase();
+  
+  if (!userAns) return; 
+  
+  charIsAnswered = true;
+  inputEl.disabled = true;
+  
+  const q = charQuizQueue[0];
+  let correctAnswersArray = q.r.split('/').map(s => s.trim().toLowerCase());
+  
+  const isCorrect = correctAnswersArray.includes(userAns);
+  
+  if (!isCorrect) {
+    inputEl.style.borderColor = 'var(--red)';
+    inputEl.style.color = 'var(--red)';
+    inputEl.classList.add('shake');
+  } else {
+    inputEl.style.borderColor = 'var(--green)';
+    inputEl.style.color = 'var(--green)';
+  }
+
+  handleCharFeedback(isCorrect, q.r);
 }
 
 function handleCharFeedback(isCorrect, correctStr) {
   const fb = document.getElementById('charFeedbackBox');
+  const fbHeader = document.getElementById('charFbHeader');
+  const fbExp = document.getElementById('charFbExplanation');
+  const q = charQuizQueue[0]; 
+  
   if (isCorrect) {
-    charQuizStats.correct++; charStars[charQuizQueue[0].j] = (charStars[charQuizQueue[0].j] || 0) + 1;
-    if(window.firebaseSaveData) window.firebaseSaveData('stars', charStars);
-    fb.className = 'feedback-box correct-fb show'; document.getElementById('charFbHeader').innerHTML = '✓ Mantap, +1 Bintang!';
+    charQuizStats.correct++;
+    
+    charStars[q.j] = (charStars[q.j] || 0) + 1;
+    localStorage.setItem('jp_srs_char_stars', JSON.stringify(charStars));
+
+    const updatedStars = charStars[q.j];
+    const starString = '★'.repeat(updatedStars) + '☆'.repeat(10 - updatedStars);
+    document.getElementById('charQuizStarDisplay').textContent = `${starString} (${updatedStars}/10)`;
+
+    fb.className = 'feedback-box correct-fb show';
+    fbHeader.innerHTML = '✓ Mantap, +1 Bintang!';
+    
+    if(updatedStars >= 10) {
+        let availableReplacements = charQuizFullDataset.filter(x => 
+            (charStars[x.j] || 0) < 10 && 
+            x.j !== q.j && 
+            !charQuizQueue.some(queued => queued.j === x.j) 
+        );
+        
+        if (availableReplacements.length > 0) {
+             let nextChar = availableReplacements[Math.floor(Math.random() * availableReplacements.length)];
+             charQuizQueue.push(nextChar);
+             fbExp.innerHTML = `Selamat! Huruf <strong>${q.j}</strong> telah mencapai 10 Bintang (Dikuasai).<br>✨ Bersiaplah, huruf baru <strong>${nextChar.j}</strong> masuk ke antrean!`;
+        } else {
+             fbExp.innerHTML = `Selamat! Huruf <strong>${q.j}</strong> telah mencapai 10 Bintang (Dikuasai).`;
+        }
+    } else {
+        fbExp.innerHTML = `Jawaban tepat! Terus kumpulkan bintang untuk huruf ini.`;
+    }
+    
   } else {
-    charQuizStats.wrong++; fb.className = 'feedback-box wrong-fb show'; document.getElementById('charFbHeader').innerHTML = '✗ Kurang Tepat';
+    charQuizStats.wrong++;
+    fb.className = 'feedback-box wrong-fb show';
+    fbHeader.innerHTML = '✗ Kurang Tepat';
+    fbExp.innerHTML = `Jawaban yang benar adalah: <strong>${correctStr}</strong>. Bintang tidak bertambah.`;
   }
+
   document.getElementById('charNextBtn').className = 'next-btn show';
 }
 
 function nextCharQuestion() {
-  charQuizQueue.shift();
-  if (charQuizQueue.length === 0) showResult(charQuizStats, "Sesi selesai!", () => showChartScreen());
-  else renderCharQuestion();
+  const q = charQuizQueue.shift(); 
+  if ((charStars[q.j] || 0) < 10) charQuizQueue.push(q);
+
+  if (charQuizQueue.length === 0) {
+    showResult(charQuizStats, "Luar biasa! Anda telah berhasil menamatkan 10 Bintang untuk semua huruf pada sesi ini.", () => showChartScreen());
+  } else {
+    renderCharQuestion();
+  }
 }
 
 function resetCharStars() {
-  charStars = {}; if(window.firebaseSaveData) window.firebaseSaveData('stars', charStars);
-  renderChartScreens(); alert("Bintang berhasil direset.");
+  if(confirm("Apakah Anda yakin ingin mengulang semua bintang kembali ke 0 khusus untuk kategori yang sedang dibuka ini?")) {
+    let targetDataset = [];
+    
+    if (activeChartTab === 'hiraganaTab') {
+      if (activeHiraSubTab === 'basic') targetDataset = hiraganaChart;
+      else if (activeHiraSubTab === 'variant') targetDataset = hiraganaVariantChart;
+      else if (activeHiraSubTab === 'combo') targetDataset = hiraganaComboChart;
+    } else if (activeChartTab === 'katakanaTab') {
+      if (activeKataSubTab === 'basic') targetDataset = katakanaChart;
+      else if (activeKataSubTab === 'variant') targetDataset = katakanaVariantChart;
+      else if (activeKataSubTab === 'combo') targetDataset = katakanaComboChart;
+    } else if (activeChartTab === 'kanjiTab') {
+      targetDataset = databaseKosakata.filter(x => x.cat === 'kanji').map(k => ({j: k.jp}));
+    }
+
+    targetDataset.filter(x => x !== null).forEach(item => {
+       delete charStars[item.j];
+    });
+    
+    localStorage.setItem('jp_srs_char_stars', JSON.stringify(charStars));
+    renderChartScreens();
+    alert("Bintang berhasil direset.");
+  }
 }
-</script>
 
-<!-- FIREBASE INTEGRATION SCRIPT -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+// ==========================================
+// FEEDBACK & CHAT SYSTEM
+// ==========================================
+const ratingLabels = ['', 'Kurang 😞', 'Cukup 🙂', 'Bagus 👍', 'Sangat Bagus 🌟', 'Luar Biasa! 🎉'];
+let currentRating = 0;
+let chatListener = null;
 
-  const userConfig = {
-    apiKey: "AIzaSyBlZnJpNiV7H36typWd-ICW_mkQgv0yQ-o",
-    authDomain: "gamez-90450.firebaseapp.com",
-    projectId: "gamez-90450",
-    storageBucket: "gamez-90450.firebasestorage.app",
-    messagingSenderId: "576365222982",
-    appId: "1:576365222982:web:249cd622bfc5709c2fbe47"
-  };
-
-  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userConfig;
-  const app_id_str = typeof __app_id !== 'undefined' ? __app_id : 'jepang_srs_cloud';
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  let currentUser = null;
-  let userName = "";
-
-  // Elements
-  const loginBtn = document.getElementById('loginBtn');
-  const nameInput = document.getElementById('userNameInput');
-  const chatFab = document.getElementById('chatFab');
-  const chatModal = document.getElementById('chatModal');
-  const chatCloseBtn = document.getElementById('chatCloseBtn');
-  const chatSendBtn = document.getElementById('chatSendBtn');
-  const chatMsgInput = document.getElementById('chatMsgInput');
-  const chatBody = document.getElementById('chatBody');
-
-  // Override Data Saving to Firestore
-  window.firebaseSaveData = async function(type, data) {
-    if(!currentUser) return;
-    const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
-    let payload = {};
-    if(type === 'progress') payload.progress = data;
-    if(type === 'stars') payload.stars = data;
-    
-    // Menggunakan setDoc {merge: true} untuk mencegah kegagalan izin ketika dokumen belum diinisialisasi
-    await setDoc(userRef, payload, { merge: true }).catch(e => console.log('Simpan awan ditunda.', e));
-  };
-
-  // Auth & Login Flow (Perbaikan Permissions menggunakan __initial_auth_token)
-  async function initFirebase() {
-    try {
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token);
-      } else {
-        await signInAnonymously(auth);
-      }
-    } catch(e) { console.error("Auth error", e); }
+function getStableUserId() {
+  let uid = localStorage.getItem('jp_srs_stable_uid');
+  if (!uid) {
+    uid = 'u_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    localStorage.setItem('jp_srs_stable_uid', uid);
   }
+  return uid;
+}
 
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      currentUser = user;
-      const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', user.uid);
-      const docSnap = await getDoc(userRef).catch(() => null);
-      
-      if (docSnap && docSnap.exists() && docSnap.data().name) {
-        // User already has a profile
-        const data = docSnap.data();
-        userName = data.name;
-        document.getElementById('greetingTitle').textContent = `Selamat datang, ${userName}!`;
-        document.getElementById('loginScreen').classList.remove('active');
-        document.getElementById('siteHeader').style.display = 'flex';
-        document.getElementById('homeScreen').classList.add('active');
-        
-        // Load cloud progress
-        if(window.loadCloudData) window.loadCloudData(data);
-        
-        // Update online status
-        await setDoc(userRef, { isOnline: true, lastActive: serverTimestamp() }, { merge: true });
-        setupChat();
-      } else {
-        // Wait for user to input name
-        document.getElementById('loginScreen').classList.add('active');
+function openFeedbackModal() {
+  if (!currentUser) return;
+  document.getElementById('feedbackModal').classList.add('open');
+  loadChatMessages();
+  checkUnreadAdminReply();
+}
+
+function closeFeedbackModal() {
+  document.getElementById('feedbackModal').classList.remove('open');
+}
+
+// Close on overlay click
+document.getElementById('feedbackModal').addEventListener('click', function(e) {
+  if (e.target === this) closeFeedbackModal();
+});
+
+function switchModalTab(tab, btn) {
+  document.querySelectorAll('.modal-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.modal-tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'chat') {
+    // Mark as read
+    localStorage.setItem('jp_srs_last_read_' + getStableUserId(), Date.now().toString());
+    document.getElementById('fabBadge').style.display = 'none';
+  }
+}
+
+// Star Rating
+function setRating(val) {
+  currentRating = val;
+  document.querySelectorAll('.star-btn').forEach((btn, i) => {
+    btn.classList.toggle('lit', i < val);
+  });
+  document.getElementById('ratingLabel').textContent = ratingLabels[val];
+}
+
+async function submitRating() {
+  if (!currentUser || currentRating === 0) {
+    alert('Pilih bintang terlebih dahulu!');
+    return;
+  }
+  const comment = document.getElementById('ratingComment').value.trim();
+  const btn = document.getElementById('btnSendRating');
+  btn.disabled = true;
+  btn.textContent = 'Mengirim...';
+
+  try {
+    await database.ref('feedback').push({
+      username: currentUser,
+      userId: getStableUserId(),
+      rating: currentRating,
+      comment: comment,
+      timestamp: new Date().toISOString()
+    });
+    document.getElementById('ratingSuccess').style.display = 'block';
+    btn.style.display = 'none';
+    document.getElementById('ratingComment').disabled = true;
+    document.querySelectorAll('.star-btn').forEach(b => { b.disabled = true; });
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = 'Kirim Penilaian 🚀';
+    alert('Gagal mengirim. Coba lagi.');
+  }
+}
+
+// Chat Functions
+function loadChatMessages() {
+  const uid = getStableUserId();
+  const chatEl = document.getElementById('chatMessages');
+  
+  if (chatListener) chatListener(); // detach old listener
+  
+  chatListener = database.ref('messages/' + uid + '/msgs').on('value', (snap) => {
+    const msgs = [];
+    snap.forEach(child => msgs.push(child.val()));
+    
+    const empty = document.getElementById('chatEmpty');
+    if (msgs.length === 0) {
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+    }
+
+    // Render messages (keep empty div, remove old bubbles)
+    const existing = chatEl.querySelectorAll('.chat-bubble');
+    existing.forEach(b => b.remove());
+
+    msgs.forEach(msg => {
+      const div = document.createElement('div');
+      div.className = 'chat-bubble ' + (msg.sender === 'admin' ? 'admin' : 'user');
+      const time = msg.timestamp ? new Date(msg.timestamp).toLocaleString('id-ID', {hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}) : '';
+      div.innerHTML = `${msg.text}<div class="bubble-meta">${msg.sender === 'admin' ? '👨‍💼 Admin · ' : ''}${time}</div>`;
+      chatEl.appendChild(div);
+    });
+
+    // Scroll to bottom
+    chatEl.scrollTop = chatEl.scrollHeight;
+    
+    // Check unread admin reply
+    checkUnreadAdminReply();
+  });
+
+  // Store user info for admin reference
+  database.ref('messages/' + uid).update({
+    username: currentUser,
+    userId: uid,
+    lastActivity: new Date().toISOString()
+  });
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || !currentUser) return;
+
+  const uid = getStableUserId();
+  input.value = '';
+
+  database.ref('messages/' + uid + '/msgs').push({
+    sender: 'user',
+    senderName: currentUser,
+    text: text,
+    timestamp: new Date().toISOString()
+  }).catch(() => alert('Gagal mengirim pesan.'));
+}
+
+function checkUnreadAdminReply() {
+  const uid = getStableUserId();
+  const lastRead = parseInt(localStorage.getItem('jp_srs_last_read_' + uid) || '0');
+  const badge = document.getElementById('fabBadge');
+  const isTabOpen = document.getElementById('tab-chat').classList.contains('active') 
+                    && document.getElementById('feedbackModal').classList.contains('open');
+  
+  database.ref('messages/' + uid + '/msgs').orderByChild('timestamp').once('value', (snap) => {
+    let hasNew = false;
+    snap.forEach(child => {
+      const msg = child.val();
+      if (msg.sender === 'admin') {
+        const msgTime = new Date(msg.timestamp).getTime();
+        if (msgTime > lastRead) hasNew = true;
       }
+    });
+    badge.style.display = (hasNew && !isTabOpen) ? 'flex' : 'none';
+    if (isTabOpen) {
+      localStorage.setItem('jp_srs_last_read_' + uid, Date.now().toString());
     }
   });
+}
 
-  loginBtn.addEventListener('click', async () => {
-    const name = nameInput.value.trim();
-    if(!name) { alert('Harap masukkan nama panggilan Anda.'); return; }
-    if(!currentUser) return;
+// ==========================================
+// UTILITAS LAYAR
+// ==========================================
+function showResult(stats, message, callbackFn, showRepeat) {
+  switchScreen('resultScreen');
+  document.getElementById('resultMsg').textContent = message;
+  document.getElementById('resCorrect').textContent = stats.correct;
+  document.getElementById('resWrong').textContent = stats.wrong;
 
-    loginBtn.textContent = "Menyimpan..."; loginBtn.disabled = true;
-    const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
-    
-    // Create new profile
-    await setDoc(userRef, {
-      uid: currentUser.uid,
-      name: name,
-      role: 'user',
-      isOnline: true,
-      lastActive: serverTimestamp(),
-      progress: {},
-      stars: {}
-    }, { merge: true }).catch(e => {
-        alert("Gagal menyimpan profil, periksa koneksi.");
-        loginBtn.textContent = "Masuk ke Aplikasi"; loginBtn.disabled = false;
-        console.error(e);
-    });
+  const btn = document.getElementById('resultBtnPrimary');
+  btn.onclick = callbackFn;
 
-    userName = name;
-    document.getElementById('greetingTitle').textContent = `Selamat datang, ${userName}!`;
-    document.getElementById('loginScreen').classList.remove('active');
-    document.getElementById('siteHeader').style.display = 'flex';
-    document.getElementById('homeScreen').classList.add('active');
-    setupChat();
-  });
+  const repeatBtn = document.getElementById('resultBtnRepeat');
+  repeatBtn.style.display = showRepeat ? 'block' : 'none';
 
-  // Chat System
-  function setupChat() {
-    chatFab.style.display = 'flex';
-    
-    chatFab.addEventListener('click', () => {
-      chatModal.style.display = 'flex';
-      chatFab.style.display = 'none';
-      document.getElementById('chatUnreadBadge').style.display = 'none';
-      setTimeout(() => chatBody.scrollTop = chatBody.scrollHeight, 100);
-    });
+  updateDashboard();
+}
 
-    chatCloseBtn.addEventListener('click', () => {
-      chatModal.style.display = 'none';
-      chatFab.style.display = 'flex';
-    });
+function repeatLastSession() {
+  if (!currentSessionMeta) return;
+  confirmMode(quizMode);
+}
 
-    chatSendBtn.addEventListener('click', sendMessage);
-    chatMsgInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
-
-    // Listen to messages
-    const messagesRef = collection(db, 'artifacts', app_id_str, 'public', 'data', 'messages');
-    onSnapshot(messagesRef, (snapshot) => {
-      if(!currentUser) return;
-      const msgs = [];
-      snapshot.forEach(d => msgs.push(d.data()));
-      msgs.sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
-      
-      chatBody.innerHTML = '';
-      let isNew = false;
-      msgs.forEach(msg => {
-        if (msg.senderId === currentUser.uid || msg.receiverId === currentUser.uid) {
-          const isMe = msg.senderId === currentUser.uid;
-          const div = document.createElement('div');
-          div.className = `chat-bubble ${isMe ? 'user' : 'admin'}`;
-          div.innerHTML = `<div>${msg.text}</div><div class="chat-time">${isMe ? 'Anda' : msg.senderName}</div>`;
-          chatBody.appendChild(div);
-          isNew = true;
-        }
-      });
-      
-      chatBody.scrollTop = chatBody.scrollHeight;
-      if(isNew && chatModal.style.display === 'none') {
-        document.getElementById('chatUnreadBadge').style.display = 'flex';
-      }
-    }, (err) => console.log('Chat error', err));
+function showHome() {
+  switchScreen('homeScreen');
+  if (currentUser) {
+    document.getElementById('welcomeUserText').textContent = `Konnichiwa, ${currentUser}! 🎌`;
+    document.getElementById('logoutBtn').style.display = 'block'; // Tampilkan opsi untuk logout di Home
+    document.getElementById('fabFeedback').style.display = 'flex';
+    checkUnreadAdminReply();
   }
+  updateDashboard();
+}
 
-  async function sendMessage() {
-    const text = chatMsgInput.value.trim();
-    if(!text || !currentUser) return;
-    chatMsgInput.value = '';
-    
-    await addDoc(collection(db, 'artifacts', app_id_str, 'public', 'data', 'messages'), {
-      text: text,
-      senderId: currentUser.uid,
-      senderName: userName,
-      receiverId: 'admin',
-      timestamp: Date.now()
-    }).catch(err => console.error("Failed to send message: ", err));
-  }
+function showChartScreen() {
+  renderChartScreens(); 
+  switchScreen('chartScreen');
+}
 
-  // Presence system (best effort)
-  window.addEventListener('beforeunload', () => {
-    if (currentUser) {
-      const userRef = doc(db, 'artifacts', app_id_str, 'public', 'data', 'users', currentUser.uid);
-      setDoc(userRef, { isOnline: false, lastActive: serverTimestamp() }, { merge: true }).catch(()=>{});
-    }
-  });
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
 
-  // Start Auth
-  initFirebase();
+// Menjalankan App
+initApp();
 </script>
 </body>
 </html>
